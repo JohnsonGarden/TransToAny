@@ -2,6 +2,10 @@ import Foundation
 
 @main struct Integration {
   static func main() throws {
+    let time = Calendar(identifier: .gregorian).date(
+      from: DateComponents(year: 2026, month: 12, day: 16, hour: 17, minute: 5))!
+    precondition(localTime(time, chinese: true, includeDate: true) == "2026/12/16  17:05")
+    precondition(localTime(time, chinese: true, includeDate: false) == "17:05")
     let fm = FileManager.default
     let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     let source = root.appendingPathComponent("相册")
@@ -31,7 +35,8 @@ import Foundation
     let children = Bridge.run(.list, 9, folder.id).rows
     let sub = children.first(where: { $0.folder })!
     let file = Bridge.run(.list, 9, sub.id).rows[0]
-    let cancel = Bridge.run(.download, 9, sub.id, [dest.path, String(file.id)]) { _ in anytrans_cancel()
+    let cancel = Bridge.run(.download, 9, sub.id, [dest.path, String(file.id)]) { _ in
+      anytrans_cancel()
     }
     precondition(cancel.error == "cancel")
     let after = try fm.contentsOfDirectory(atPath: dest.path)

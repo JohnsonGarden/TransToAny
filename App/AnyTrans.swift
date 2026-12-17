@@ -115,16 +115,20 @@ import SwiftUI
         w.history = true
       }
       if w.connected {
-        caption(t("设备存储", "STORAGE")).padding(.top, 26)
+        caption(t("设备存储", "STORAGE")).padding(.top, 18)
         ScrollView {
           VStack(alignment: .leading, spacing: 8) {
             ForEach(w.stores) { s in
-              nav("internaldrive", s.name, s.id == w.sid && w.path.isEmpty && !w.history) {
+              nav(
+                "internaldrive", storageLabel(s.name), s.id == w.sid && w.path.isEmpty && !w.history
+              ) {
                 w.navigate([], store: s.id)
-              }.disabled(!w.idle)
+              }.disabled(!w.idle).help(s.name)
               if s.capacity > 0 && s.capacity != UInt64.max && s.free <= s.capacity {
                 VStack(alignment: .leading, spacing: 7) {
-                  ProgressView(value: 1 - Double(s.free) / Double(s.capacity)).tint(skin.light)
+                  TransferBar(
+                    skin: skin, value: 1 - Double(s.free) / Double(s.capacity),
+                    label: t("已用容量", "Storage used"))
                   Text(t("连接时可用 ", "Free at connection ") + bytes(s.free))
                     .font(.caption).foregroundStyle(skin.soft)
                 }.padding(.horizontal, 14)
@@ -132,11 +136,29 @@ import SwiftUI
             }
             if !w.shortcuts.isEmpty {
               caption(t("常用目录", "QUICK ACCESS")).padding(.top, 12)
-              ForEach(w.shortcuts) { folder in
-                let label = quickLabel(folder.name)
-                nav(label.0, label.1, w.path.first?.id == folder.id && !w.history) {
-                  w.navigate([folder])
-                }.disabled(!w.idle).help(folder.name)
+              LazyVGrid(
+                columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: zh ? 2 : 1),
+                spacing: 5
+              ) {
+                ForEach(w.shortcuts) { folder in
+                  let label = quickLabel(folder.name)
+                  let selected = w.path.first?.id == folder.id && !w.history
+                  Button {
+                    w.navigate([folder])
+                  } label: {
+                    HStack(spacing: 7) {
+                      Image(systemName: label.0).frame(width: 17)
+                      Text(label.1).lineLimit(1)
+                    }.font(.system(size: 12, weight: .medium)).frame(
+                      maxWidth: .infinity, minHeight: 35
+                    )
+                    .foregroundStyle(selected ? skin.action : skin.soft)
+                    .background(
+                      selected ? skin.tint : Color.clear, in: RoundedRectangle(cornerRadius: 9)
+                    )
+                    .contentShape(Rectangle())
+                  }.buttonStyle(.plain).disabled(!w.idle).help(folder.name)
+                }
               }
             }
           }.frame(maxWidth: .infinity, alignment: .leading)
@@ -174,6 +196,13 @@ import SwiftUI
     }.padding(.horizontal, 15).padding(.bottom, 10).frame(width: 232)
       .frame(maxHeight: .infinity).background(skin.card)
   }
+  func storageLabel(_ name: String) -> String {
+    switch name.lowercased() {
+    case "内部共享存储空间", "内部存储空间", "internal shared storage", "internal storage":
+      return t("内部存储", "Internal storage")
+    default: return name
+    }
+  }
   func quickLabel(_ name: String) -> (String, String) {
     switch name.lowercased() {
     case "dcim": return ("camera", t("相机", "Camera"))
@@ -195,9 +224,9 @@ import SwiftUI
     Button(action: action) {
       HStack(spacing: 12) {
         Image(systemName: icon).frame(width: 18)
-        Text(label).lineLimit(1)
-        Spacer()
-        Text(count).font(.caption)
+        Text(label).lineLimit(1).minimumScaleFactor(0.85)
+        Spacer(minLength: 0)
+        if !count.isEmpty { Text(count).font(.caption) }
       }.fontWeight(.semibold).padding(.horizontal, 13).frame(height: 41)
         .foregroundStyle(selected ? skin.action : skin.soft)
         .background(selected ? skin.tint : Color.clear, in: RoundedRectangle(cornerRadius: 10))
@@ -210,21 +239,20 @@ import SwiftUI
       Text(w.connected ? w.model : t("未连接", "Offline")).fontWeight(.medium).lineLimit(1)
       if w.busy == .list || w.busy == .connect { ProgressView().controlSize(.small) }
       Spacer()
-      Menu {
-        ForEach(Skin.allCases, id: \.rawValue) { s in
-          Button {
-            theme = s.rawValue
-          } label: {
-            Label(s.title(zh), systemImage: s == skin ? "checkmark" : "circle.fill")
+      HStack(spacing: 6) {
+        RoundedRectangle(cornerRadius: 5).fill(skin.dot).frame(width: 15, height: 15)
+        Menu {
+          ForEach(Skin.allCases, id: \.rawValue) { s in
+            Button {
+              theme = s.rawValue
+            } label: {
+              Label(s.title(zh), systemImage: s == skin ? "checkmark" : "circle.fill")
+            }
           }
-        }
-      } label: {
-        HStack(spacing: 7) {
-          RoundedRectangle(cornerRadius: 5).fill(skin.dot).frame(width: 15, height: 15)
+        } label: {
           Text(skin.title(zh))
-          Image(systemName: "chevron.down").font(.caption2)
-        }.padding(.horizontal, 12).frame(height: 34).card(skin, 17)
-      }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+        }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+      }.padding(.horizontal, 12).frame(height: 34).card(skin, 17)
       HStack(spacing: 2) {
         ForEach([true, false], id: \.self) { cn in
           Button {

@@ -87,7 +87,7 @@ extension Browser {
             .disabled(w.cancelling)
         }
         if p.count > 0 {
-          ProgressView(value: fraction)
+          TransferBar(skin: skin, value: fraction, label: t("整批传输进度", "Batch progress"))
           HStack {
             Text(bytes(p.sent) + " / " + bytes(p.total))
             Text("·")
@@ -101,7 +101,8 @@ extension Browser {
             .fontWeight(.semibold).foregroundStyle(skin.action)
             if !stale && p.eta > 0 && p.eta < 86400 {
               let end = Date().addingTimeInterval(Double(p.eta))
-              Text(end.formatted(date: .omitted, time: .shortened) + t(" 完成", " finish"))
+              let day = Calendar.current.isDateInTomorrow(end) ? t("明天 ", "Tomorrow ") : ""
+              Text(day + localTime(end, chinese: zh, includeDate: false) + t(" 完成", " finish"))
             }
           }.font(.system(size: 12)).foregroundStyle(skin.soft).monospacedDigit()
         }

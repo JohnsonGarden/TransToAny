@@ -64,3 +64,15 @@ hdiutil verify "$dmg"
  (cd dist && shasum -a 256 "$(basename "$dmg")" > "$(basename "$dmg").sha256")
 du -sh "$app" "$dmg"
 echo "已生成 $PWD/$dmg"
+# Verify the actual disk image, including dynamic loading from the read-only mount.
+(
+  mountpoint="$(mktemp -d "$PWD/.build/verify.XXXXXXXX")"
+  hdiutil attach -readonly -nobrowse -mountpoint "$mountpoint" "$dmg"
+  trap 'hdiutil detach "$mountpoint"' EXIT
+  mounted="$mountpoint/AnyTransMTP.app"
+  codesign --verify --strict --deep "$mounted"
+  binary="$mounted/Contents/MacOS/AnyTransMTP"
+  lipo -verify_arch "$arch" "$binary"
+  "$binary" --self-test
+  echo "Mounted DMG passed ($arch)"
+)

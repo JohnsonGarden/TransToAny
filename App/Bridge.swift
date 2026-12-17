@@ -102,3 +102,18 @@ func remaining(_ n: UInt64, _ zh: Bool) -> String {
   if n >= 60 { return zh ? "约 \(n/60) 分 \(n%60) 秒" : "~\(n/60)m \(n%60)s left" }
   return zh ? "约 \(n) 秒" : "~\(n)s left"
 }
+
+// Use the app language independently of the Mac's regional display preferences.
+func localTime(_ date: Date, chinese: Bool, includeDate: Bool) -> String {
+  if chinese {
+    let c = Calendar(identifier: .gregorian).dateComponents(in: .current, from: date)
+    let time = String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+    if includeDate {
+      return String(format: "%04d/%02d/%02d  ", c.year ?? 0, c.month ?? 0, c.day ?? 0) + time
+    }
+    return time
+  }
+  let format = Date.FormatStyle(
+    date: includeDate ? .numeric : .omitted, time: .shortened, locale: Locale(identifier: "en_US"))
+  return date.formatted(format)
+}

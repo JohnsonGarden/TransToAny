@@ -83,7 +83,7 @@ extension Browser {
           Image(systemName: symbol(row)).font(.system(size: 17))
             .foregroundStyle(row.folder ? skin.action : skin.soft).frame(width: 23)
           Text(row.name).lineLimit(1).truncationMode(.middle).help(row.name)
-        }.padding(.vertical, 7)
+        }.padding(.vertical, 5)
       }
       TableColumn(t("大小", "Size")) { row in
         Text(row.folder ? "—" : bytes(row.size)).monospacedDigit().foregroundStyle(skin.soft)
@@ -93,8 +93,8 @@ extension Browser {
           Text("—")
         } else {
           Text(
-            Date(timeIntervalSince1970: Double(row.modified)).formatted(
-              date: .numeric, time: .shortened)
+            localTime(
+              Date(timeIntervalSince1970: Double(row.modified)), chinese: zh, includeDate: true)
           ).foregroundStyle(skin.soft)
         }
       }.width(min: 135, ideal: 162, max: 200)

@@ -62,3 +62,25 @@ extension View {
       .overlay(RoundedRectangle(cornerRadius: radius).stroke(skin.edge.opacity(0.68)))
   }
 }
+
+// Use the same accent in key and inactive windows. AppKit's inactive native bar is grey.
+struct TransferBar: View {
+  let skin: Skin
+  let value: Double
+  let label: String
+  var body: some View {
+    GeometryReader { geo in
+      ZStack(alignment: .leading) {
+        Capsule().fill(skin.edge.opacity(0.6))
+        Capsule().fill(
+          LinearGradient(
+            colors: [skin.light, skin.action], startPoint: .leading, endPoint: .trailing)
+        )
+        .frame(width: geo.size.width * CGFloat(min(1, max(0, value))))
+      }
+    }.frame(height: 6)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(Text(label))
+      .accessibilityValue(Text(value.formatted(.percent.precision(.fractionLength(0)))))
+  }
+}

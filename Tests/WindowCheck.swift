@@ -72,6 +72,16 @@ import SwiftUI
       else { fatalError("Empty view") }
       try data.write(to: directory.appendingPathComponent("anytrans-\(skin.rawValue).png"))
       print("Window check passed", skin.rawValue, bitmap.pixelsWide, bitmap.pixelsHigh)
+      if skin == .rose {
+        state.busy = nil
+        state.selected = [14, 15]
+        RunLoop.main.run(until: Date().addingTimeInterval(0.45))
+        host.layoutSubtreeIfNeeded()
+        host.displayIfNeeded()
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        try bitmap.representation(using: .png, properties: [:])!.write(
+          to: directory.appendingPathComponent("anytrans-browse.png"))
+      }
       window.orderOut(nil)
     }
   }
