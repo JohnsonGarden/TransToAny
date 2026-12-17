@@ -1,8 +1,14 @@
 # TransToAny
 
+[![macOS build](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml)
+[![Preview v0.1.2](https://img.shields.io/badge/preview-v0.1.2-d1244f)](https://github.com/JohnsonGarden/TransToAny/actions/runs/50030076189/artifacts/17104446686)
+[![macOS 14+ · Apple Silicon](https://img.shields.io/badge/macOS%2014%2B-Apple%20Silicon-555555?logo=apple)](https://github.com/JohnsonGarden/TransToAny#first-transfer)
+[![Swift + Rust](https://img.shields.io/badge/Swift%20%2B%20Rust-native-F05138)](https://github.com/JohnsonGarden/TransToAny#build-and-test)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **USB file transfers between Mac and Android.** Browse your phone, send a folder from Finder or save a batch to your Mac. See the current file, transfer speed, time remaining and estimated finish time in one window.
 
-[简体中文](README.zh-CN.md) · [Download 0.1.2 · Apple Silicon](https://github.com/JohnsonGarden/TransToAny/actions/runs/50030076189/artifacts/17104446686) · [Build history](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml) · [MIT](LICENSE)
+[简体中文](README.zh-CN.md) · [Download 0.1.2 · Apple Silicon](https://github.com/JohnsonGarden/TransToAny/actions/runs/50030076189/artifacts/17104446686) · [Build history](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml) · [Report an issue](https://github.com/JohnsonGarden/TransToAny/issues)
 
 ![TransToAny showing a simulated transfer](docs/transtoany-en.png)
 

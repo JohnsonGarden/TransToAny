@@ -1,8 +1,14 @@
 # TransToAny
 
+[![macOS build](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml)
+[![Preview v0.1.2](https://img.shields.io/badge/preview-v0.1.2-d1244f)](https://github.com/JohnsonGarden/TransToAny/actions/runs/50030076189/artifacts/17104446686)
+[![macOS 14+ · Apple Silicon](https://img.shields.io/badge/macOS%2014%2B-Apple%20Silicon-555555?logo=apple)](https://github.com/JohnsonGarden/TransToAny/blob/main/README.zh-CN.md#第一次传输)
+[![Swift + Rust](https://img.shields.io/badge/Swift%20%2B%20Rust-native-F05138)](https://github.com/JohnsonGarden/TransToAny/blob/main/README.zh-CN.md#构建与测试)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **用一根 USB 数据线，在 Mac 和 Android 手机之间互传文件。** 从访达拖入整个文件夹，或把手机里的照片批量存到 Mac。传输时可以看到当前文件、整体进度、速度、预计剩余时间和完成时刻。
 
-[English](README.md) · [下载 0.1.2 · Apple Silicon](https://github.com/JohnsonGarden/TransToAny/actions/runs/50030076189/artifacts/17104446686) · [构建记录](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml) · [MIT 许可证](LICENSE)
+[English](README.md) · [下载 0.1.2 · Apple Silicon](https://github.com/JohnsonGarden/TransToAny/actions/runs/50030076189/artifacts/17104446686) · [构建记录](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml) · [反馈问题](https://github.com/JohnsonGarden/TransToAny/issues)
 
 ![模拟手机传输界面](docs/transtoany-rose.png)
 
