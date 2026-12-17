@@ -209,7 +209,8 @@ struct TableClicks: NSViewRepresentable {
       guard window != nil else { return }
       monitor = NSEvent.addLocalMonitorForEvents(matching: [.rightMouseDown, .leftMouseDown]) {
         [weak self] event in
-        self?.handle(event) ?? event
+        guard let self else { return event }
+        return self.handle(event)
       }
     }
     func handle(_ event: NSEvent) -> NSEvent? {
@@ -219,18 +220,24 @@ struct TableClicks: NSViewRepresentable {
       else { return event }
       let p = self.convert(event.locationInWindow, from: nil)
       guard self.bounds.contains(p) else { return event }
-      var hit = root.hitTest(
-        root.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow)
-      while let view = hit {
+      // A SwiftUI hosting view can intercept hitTest before AppKit reaches
+      // the table. Resolve the row in the visible table's own coordinates.
+      func rowAtClick(in view: NSView) -> Int? {
+        guard !view.isHidden else { return nil }
         if let table = view as? NSTableView {
-          let row = table.row(at: table.convert(event.locationInWindow, from: nil))
-          guard row >= 0 else { return event }
-          self.action?(row, p, secondary)
-          return nil
+          let local = table.convert(event.locationInWindow, from: nil)
+          guard table.visibleRect.contains(local) else { return nil }
+          let row = table.row(at: local)
+          return row >= 0 ? row : nil
         }
-        hit = view.superview
+        for child in view.subviews {
+          if let row = rowAtClick(in: child) { return row }
+        }
+        return nil
       }
-      return event
+      guard let row = rowAtClick(in: root) else { return event }
+      self.action?(row, p, secondary)
+      return nil
     }
   }
 }

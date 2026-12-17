@@ -95,7 +95,10 @@ import SwiftUI
         state.dismiss()
         state.present(.remove, entry: state.rows[0])
         precondition(state.panel == nil)
-        state.present(.remove, entry: state.rows[4])
+        let longFile = Entry(
+          id: 15, name: String(repeating: "Summer · 夏日旅行 ", count: 12) + ".mp4",
+          size: state.rows[4].size, modified: now, folder: false)
+        state.present(.remove, entry: skin == .monochrome ? longFile : state.rows[4])
         let deletion = try capture("delete-\(suffix)")
         precondition(deletion != browse && state.target?.id == 15)
         state.dismiss()
@@ -124,6 +127,11 @@ import SwiftUI
             eventNumber: 1, clickCount: 1, pressure: 1)!
           state.selected = []
           let result = listener.handle(click)
+          if result != nil || state.panel != .actions || state.selected != [15] {
+            fatalError(
+              "Click result \(result != nil), window \(click.window === window), bounds \(listener.bounds), point \(listener.convert(location, from: nil)), rows \(table.numberOfRows), row rect \(row), panel \(String(describing: state.panel)), selected \(state.selected)"
+            )
+          }
           precondition(
             result == nil && state.panel == .actions && state.selected == [15],
             "Table secondary click")
