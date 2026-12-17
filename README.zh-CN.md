@@ -2,11 +2,13 @@
 
 **用一根 USB 数据线，在 Mac 和 Android 手机之间互传文件。** 从访达拖入整个文件夹，或把手机里的照片批量存到 Mac。传输时可以看到当前文件、整体进度、速度、预计剩余时间和完成时刻。
 
-[English](README.md) · [下载 Apple Silicon 构建](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml) · [MIT 许可证](LICENSE)
+[English](README.md) · [下载 0.1.2 · Apple Silicon](https://github.com/JohnsonGarden/TransToAny/actions/runs/50030076189/artifacts/17104446686) · [构建记录](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml) · [MIT 许可证](LICENSE)
+
+![模拟手机传输界面](docs/transtoany-rose.png)
 
 ## 第一次传输
 
-1. 适用于 **Apple Silicon 和 macOS 14 及以上版本**。登录 GitHub，打开上方链接中成功的构建，下载 **TransToAny** 并解压。进入解压目录运行 `shasum -a 256 -c TransToAny.dmg.sha256` 校验。打开 DMG，把应用拖进「应用程序」。预览版采用临时签名，未经 Apple 公证。构建产物有保留期限，也可以从源码构建。
+1. 适用于 **Apple Silicon 和 macOS 14 及以上版本**。登录 GitHub，通过上方链接下载并解压，也可以在构建记录中选择成功的任务，下载 **TransToAny** 并解压。进入解压目录运行 `shasum -a 256 -c TransToAny.dmg.sha256` 校验。打开 DMG，把应用拖进「应用程序」。预览版采用临时签名，未经 Apple 公证。构建产物有保留期限，也可以从源码构建。
 2. 退出其他占用手机的传输工具，用数据线连接 Mac，解锁手机，在 USB 通知中选择「文件传输」并允许访问。必要时点击「重新连接」。传输无需账号、手机端应用或 USB 调试。
 3. 在左侧选择存储设备，双击文件夹进入。点击列表上方的文件夹名，可跳转到任意上级目录。根目录只显示存储名称。
 4. 从访达拖入文件或文件夹即可发送。下载前先看左下角的保存位置，选中手机文件后点击「存到 Mac」，也可以双击单个文件下载。传输结束后点左下角的推出按钮断开。
@@ -19,6 +21,16 @@
 | 新建文件夹 | ⇧⌘N |
 
 右键可以重命名或永久删除单个文件。删除不会进入废纸篓。目录菜单、文件操作和确认弹窗随应用主题变化。选择本地文件或保存位置时会打开 macOS 系统窗口。
+
+<details>
+<summary>查看三套主题下的目录菜单、右键菜单、重命名与删除确认</summary>
+
+<img src="docs/transtoany-trail-parasol.png" width="49%" alt="目录">
+<img src="docs/transtoany-actions.png" width="49%" alt="文件操作">
+<img src="docs/transtoany-rename-monochrome.png" width="49%" alt="重命名">
+<img src="docs/transtoany-delete-rose.png" width="49%" alt="删除确认">
+
+</details>
 
 ## 传重要文件前
 
