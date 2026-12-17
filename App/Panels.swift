@@ -10,6 +10,14 @@ struct PanelBounds: PreferenceKey {
 }
 
 extension View {
+  func panelSurface(_ skin: Skin, radius: CGFloat, shadow: CGFloat) -> some View {
+    let shape = RoundedRectangle(cornerRadius: radius)
+    return self.background(
+      shape.fill(skin.card).shadow(color: .black.opacity(0.14), radius: shadow, y: shadow * 0.4)
+    )
+    .overlay(shape.stroke(skin.edge.opacity(0.7)).allowsHitTesting(false))
+  }
+
   func panelAnchor(_ panel: Panel) -> some View {
     anchorPreference(key: PanelBounds.self, value: .bounds) { [panel: $0] }
   }
@@ -63,8 +71,7 @@ extension Browser {
           panel == .actions
           ? rect.minX + w.menuPoint.x : panel == .themes ? rect.maxX - width : rect.minX
         let top = panel == .actions ? rect.minY + w.menuPoint.y : rect.maxY + 7
-        choices(panel).padding(6).frame(width: width).card(skin, 14)
-          .shadow(color: .black.opacity(0.13), radius: 14, y: 6)
+        choices(panel).padding(6).frame(width: width).panelSurface(skin, radius: 14, shadow: 13)
           .offset(
             x: min(max(12, left), geo.size.width - width - 12),
             y: min(top, geo.size.height - (panel == .trail ? 284 : 140)))
@@ -181,8 +188,7 @@ extension Browser {
             .keyboardShortcut(.defaultAction).disabled(!valid || !w.ready)
         }
       }
-    }.padding(24).frame(width: 402).card(skin, 20)
-      .shadow(color: .black.opacity(0.17), radius: 22, y: 10)
+    }.padding(24).frame(width: 402).panelSurface(skin, radius: 20, shadow: 22)
   }
 }
 

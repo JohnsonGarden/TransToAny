@@ -84,7 +84,9 @@ extension Browser {
             Text("\(Int(fraction*100))%").fontWeight(.bold).foregroundStyle(skin.action)
           }
           Button(w.cancelling ? t("正在取消…", "Cancelling…") : t("取消", "Cancel")) { w.cancel() }
-            .disabled(w.cancelling)
+            .buttonStyle(.plain).font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(skin.action).padding(.horizontal, 11).frame(height: 26)
+            .background(skin.tint, in: Capsule()).disabled(w.cancelling)
         }
         if p.count > 0 {
           TransferBar(skin: skin, value: fraction, label: t("整批传输进度", "Batch progress"))
