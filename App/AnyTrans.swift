@@ -19,28 +19,31 @@ import SwiftUI
   }
 }
 
-@main struct AnyTransMTP: App {
-  @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-  init() {
-    if CommandLine.arguments.contains("--self-test") {
-      anytrans_prepare()
-      guard Bridge.run(.list).error == "absent",
-        remaining(65, true) == "约 1 分 5 秒"
-      else { exit(1) }
-      print("AnyTransMTP bundle self-test passed")
-      exit(0)
+#if !UI_CHECK
+  @main struct AnyTransMTP: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    init() {
+      if CommandLine.arguments.contains("--self-test") {
+        anytrans_prepare()
+        guard Bridge.run(.list).error == "absent",
+          remaining(65, true) == "约 1 分 5 秒"
+        else { exit(1) }
+        print("AnyTransMTP bundle self-test passed")
+        exit(0)
+      }
+    }
+    var body: some Scene {
+      Window("anytrans", id: "main") {
+        Browser(w: delegate.state)
+          .frame(minWidth: 970, minHeight: 650)
+      }
+      .defaultSize(width: 1130, height: 740)
+      .windowStyle(.hiddenTitleBar)
+      .windowResizability(.contentMinSize)
     }
   }
-  var body: some Scene {
-    Window("anytrans", id: "main") {
-      Browser(w: delegate.state)
-        .frame(minWidth: 970, minHeight: 650)
-    }
-    .defaultSize(width: 1130, height: 740)
-    .windowStyle(.hiddenTitleBar)
-    .windowResizability(.contentMinSize)
-  }
-}
+
+#endif
 
 @MainActor struct Browser: View {
   @Bindable var w: Workspace
@@ -116,7 +119,7 @@ import SwiftUI
         ScrollView {
           VStack(alignment: .leading, spacing: 8) {
             ForEach(w.stores) { s in
-              nav("internaldrive", s.name, s.id == w.sid && !w.history) {
+              nav("internaldrive", s.name, s.id == w.sid && w.path.isEmpty && !w.history) {
                 w.navigate([], store: s.id)
               }.disabled(!w.idle)
               if s.capacity > 0 && s.capacity != UInt64.max && s.free <= s.capacity {
@@ -127,14 +130,25 @@ import SwiftUI
                 }.padding(.horizontal, 14)
               }
             }
-          }
-        }
+            if !w.shortcuts.isEmpty {
+              caption(t("常用目录", "QUICK ACCESS")).padding(.top, 12)
+              ForEach(w.shortcuts) { folder in
+                let label = quickLabel(folder.name)
+                nav(label.0, label.1, w.path.first?.id == folder.id && !w.history) {
+                  w.navigate([folder])
+                }.disabled(!w.idle).help(folder.name)
+              }
+            }
+          }.frame(maxWidth: .infinity, alignment: .leading)
+        }.scrollIndicators(.hidden)
       }
       Spacer(minLength: 10)
       VStack(alignment: .leading, spacing: 12) {
         Label(t("存到 Mac", "Save to Mac"), systemImage: "laptopcomputer").fontWeight(.semibold)
-        Text(mac.path(percentEncoded: false)).font(.caption).foregroundStyle(skin.soft)
-          .lineLimit(2).truncationMode(.middle).help(mac.path)
+        Text((mac.path as NSString).abbreviatingWithTildeInPath).font(.caption).foregroundStyle(
+          skin.soft
+        )
+        .lineLimit(2).truncationMode(.middle).help(mac.path)
         HStack {
           Button(t("更改位置", "Change")) { chooseDestination() }.disabled(!w.idle)
           Spacer()
@@ -159,6 +173,16 @@ import SwiftUI
       }.font(.caption).foregroundStyle(skin.soft).padding(10)
     }.padding(.horizontal, 15).padding(.bottom, 10).frame(width: 232)
       .frame(maxHeight: .infinity).background(skin.card)
+  }
+  func quickLabel(_ name: String) -> (String, String) {
+    switch name.lowercased() {
+    case "dcim": return ("camera", t("相机", "Camera"))
+    case "download": return ("arrow.down.circle", t("下载", "Downloads"))
+    case "pictures": return ("photo.on.rectangle", t("图片", "Pictures"))
+    case "movies": return ("film", t("视频", "Movies"))
+    case "music": return ("music.note", t("音乐", "Music"))
+    default: return ("doc.text", t("文档", "Documents"))
+    }
   }
   func caption(_ text: String) -> some View {
     Text(text).tracking(1.2).font(.system(size: 10, weight: .bold)).foregroundStyle(skin.soft)

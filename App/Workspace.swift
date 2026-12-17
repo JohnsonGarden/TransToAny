@@ -14,6 +14,12 @@ struct Record: Identifiable {
   var sid: UInt32 = 0
   var path: [Entry] = []
   var rows: [Entry] = []
+  var shortcuts: [Entry] = []
+  static func favoriteFolders(in entries: [Entry]) -> [Entry] {
+    ["dcim", "download", "pictures", "movies", "music", "documents"].compactMap { key in
+      entries.first { $0.folder && $0.name.lowercased() == key }
+    }
+  }
   var selected = Set<UInt32>()
   var query = ""
   var history = false
@@ -39,12 +45,16 @@ struct Record: Identifiable {
     stores = []
     model = ""
     sid = 0
+    shortcuts = []
     run(.connect)
   }
   func navigate(_ trail: [Entry], store: UInt32? = nil) {
     guard idle && connected else { return }
     history = false
-    if let store { sid = store }
+    if let store {
+      sid = store
+      shortcuts = []
+    }
     path = trail
     rows = []
     run(.list)
@@ -104,6 +114,7 @@ struct Record: Identifiable {
     case .list:
       if r.error.isEmpty {
         rows = r.rows
+        if path.isEmpty { shortcuts = Self.favoriteFolders(in: rows) }
       } else {
         rows = []
         stores = []

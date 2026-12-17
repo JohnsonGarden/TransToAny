@@ -99,6 +99,10 @@ extension Browser {
                 : (zh && p.eta > 0 && p.eta != UInt64.max ? "预计剩余 " : "") + remaining(p.eta, zh)
             )
             .fontWeight(.semibold).foregroundStyle(skin.action)
+            if !stale && p.eta > 0 && p.eta < 86400 {
+              let end = Date().addingTimeInterval(Double(p.eta))
+              Text(end.formatted(date: .omitted, time: .shortened) + t(" 完成", " finish"))
+            }
           }.font(.system(size: 12)).foregroundStyle(skin.soft).monospacedDigit()
         }
       }.padding(18).card(skin)
