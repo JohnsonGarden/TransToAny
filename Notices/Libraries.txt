@@ -1,5 +1,8 @@
+AnyTrans — Copyright (c) 2026 JohnsonGarden. MIT License.
+See AnyTrans-MIT.txt in the app or LICENSE at the repository root.
+
 The macOS build dynamically links libmtp and libusb, distributed under the
-GNU Lesser General Public License (see LGPL-2.1.txt). The libraries remain
+GNU Lesser General Public License (LGPL-2.1-or-later, see LGPL-2.1.txt). The libraries remain
 replaceable. The build records local formula versions in Versions.txt.
 
 libmtp — Linus Walleij, Richard A. Low, Ted Bullock, Florent Mertens and contributors
@@ -15,5 +18,5 @@ uses private copies of the dynamic libraries with adjusted Mach-O install names
 and ad hoc signatures. Rebuild with Scripts/build.sh to replace the libraries.
 
 Theme colors and interaction references from LaunchAnything by Johnson (MIT).
-Architecture reference only: OpenMTP by Ganesh Rathinavel, https://github.com/ganeshrvel/openmtp
+Architecture reference only: OpenMTP by Ganesh Rathinavel (MIT), https://github.com/ganeshrvel/openmtp
 No OpenMTP code or binaries are included.

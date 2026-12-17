@@ -1,4 +1,4 @@
-name: Build anytrans
+name: Build AnyTrans
 on:
   push:
     paths-ignore: ['**.md', 'docs/**']
@@ -27,14 +27,16 @@ jobs:
         run: bash Scripts/build.sh
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: AnyTransMTP-macOS-arm64
-          path: dist/*
+          name: AnyTrans
+          path: |
+            dist/AnyTrans.dmg
+            dist/AnyTrans.dmg.sha256
           if-no-files-found: error
           compression-level: 0
       - name: Check the three native themes with a simulated device
         run: bash Scripts/window-check.sh
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: AnyTransMTP-Interface
+          name: AnyTrans-Interface
           path: .build/previews/*.png
           if-no-files-found: error

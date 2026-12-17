@@ -20,4 +20,4 @@ if (( ${#packages[@]} )); then
   brew install "${packages[@]}"
 fi
 bash Scripts/build.sh
-open -R "dist/AnyTransMTP-0.1.0-$(uname -m).dmg"
+open -R "dist/AnyTrans.dmg"

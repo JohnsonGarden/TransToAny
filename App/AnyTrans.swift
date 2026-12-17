@@ -20,7 +20,7 @@ import SwiftUI
 }
 
 #if !UI_CHECK
-  @main struct AnyTransMTP: App {
+  @main struct AnyTrans: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     init() {
       if CommandLine.arguments.contains("--self-test") {
@@ -28,12 +28,12 @@ import SwiftUI
         guard Bridge.run(.list).error == "absent",
           remaining(65, true) == "约 1 分 5 秒"
         else { exit(1) }
-        print("AnyTransMTP bundle self-test passed")
+        print("AnyTrans bundle self-test passed")
         exit(0)
       }
     }
     var body: some Scene {
-      Window("anytrans", id: "main") {
+      Window("AnyTrans", id: "main") {
         Browser(w: delegate.state)
           .frame(minWidth: 970, minHeight: 650)
       }
@@ -105,8 +105,8 @@ import SwiftUI
           .background(skin.gradient, in: RoundedRectangle(cornerRadius: 11))
           .shadow(color: skin.action.opacity(0.16), radius: 5, y: 3)
         HStack(spacing: 0) {
-          Text("any")
-          Text("trans").foregroundStyle(skin.action)
+          Text("Any")
+          Text("Trans").foregroundStyle(skin.action)
         }.font(.system(size: 20, weight: .bold)).tracking(-0.8)
       }.padding(.leading, 10).padding(.top, 36).padding(.bottom, 32)
       caption(t("工作区", "WORKSPACE"))
@@ -182,7 +182,7 @@ import SwiftUI
       Divider()
       HStack {
         Image(systemName: "cable.connector")
-        Text("anytrans  v0.1")
+        Text("AnyTrans  v0.1.1")
         Spacer()
         if w.connected {
           Button {

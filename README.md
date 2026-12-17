@@ -1,27 +1,29 @@
-# anytrans
+# AnyTrans
 
-[![Apple Silicon](https://github.com/JohnsonGarden/anytrans/actions/workflows/macos.yml/badge.svg)](https://github.com/JohnsonGarden/anytrans/actions/workflows/macos.yml)　[English](README.en.md)　·　[构建记录](https://github.com/JohnsonGarden/anytrans/actions/workflows/macos.yml)　·　[反馈问题](https://github.com/JohnsonGarden/anytrans/issues)
+[![Apple Silicon](https://github.com/JohnsonGarden/AnyTrans/actions/workflows/macos.yml/badge.svg)](https://github.com/JohnsonGarden/AnyTrans/actions/workflows/macos.yml)　[English](README.en.md)　·　[构建记录](https://github.com/JohnsonGarden/AnyTrans/actions/workflows/macos.yml)　·　[反馈问题](https://github.com/JohnsonGarden/AnyTrans/issues)
 
 **用一根 USB 数据线，在 Mac 和 Android 之间互传文件。** 把访达中的文件拖进手机目录，或选择手机里的照片和视频按 ⌘D 存回 Mac。传输时可以看到当前文件、整批进度、速度、预计还要多久和几点能完成。
 
-![anytrans 在 macOS 上的传输窗口](docs/anytrans-rose.png)
+![AnyTrans 在 macOS 上的传输窗口](docs/anytrans-rose.png)
 
 界面由原生 SwiftUI 视图渲染，演示使用模拟设备和样例文件。[文件浏览](docs/anytrans-browse.png) · [晴光漫野](docs/anytrans-parasol.png) · [月下墨影](docs/anytrans-monochrome.png)
 
 ## 安装预览版
 
-[下载 Apple Silicon 构建包](https://github.com/JohnsonGarden/anytrans/actions/runs/50022589902/artifacts/17100233872)　·　[查看对应测试记录](https://github.com/JohnsonGarden/anytrans/actions/runs/50022589902)
+本项目独立开发，与 iMobie 的同名产品无关。若「应用程序」已有同名应用，请选择保留两者，或改用其他目录。
 
-1. 用有权限的 GitHub 账号登录。解压下载的 ZIP，打开 DMG，将 AnyTransMTP 拖到「应用程序」。运行时无需安装 Homebrew、Rust 或手机端软件。
+[下载 Apple Silicon 构建包](https://github.com/JohnsonGarden/AnyTrans/actions/workflows/macos.yml)　·　[查看对应测试记录](https://github.com/JohnsonGarden/AnyTrans/actions/workflows/macos.yml)
+
+1. 用有权限的 GitHub 账号登录。解压下载的 ZIP，打开 DMG，将 AnyTrans 拖到「应用程序」。运行时无需安装 Homebrew、Rust 或手机端软件。
 2. 这是临时签名的开发预览版，未经 Apple 公证。若系统提示未知开发者，请先确认来源、核对下方校验值，并参考 [Apple 的说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)。
 3. 退出 OpenMTP，解锁手机，选择 USB「文件传输」并允许访问。首次建议用非唯一副本做小文件往返测试。
 
-构建工件有保留期限。链接过期后可在 [Actions](https://github.com/JohnsonGarden/anytrans/actions/workflows/macos.yml) 选择新构建，使用其随附的校验值。
+构建工件有保留期限。链接过期后可在 [Actions](https://github.com/JohnsonGarden/AnyTrans/actions/workflows/macos.yml) 选择新构建，使用其随附的校验值。
 
 <details>
-<summary>核对 0.1.0 的 DMG 和构建状态</summary>
+<summary>核对 0.1.1 的 DMG 和构建状态</summary>
 
-在解压目录运行 `shasum -a 256 -c AnyTransMTP-0.1.0-arm64.dmg.sha256`。本次 DMG 的 SHA-256 是 `0f3088035f628a38f79ab7f4cb7bb660a901e070e68a7bc3159c0cd401f5c163`。
+在解压目录运行 `shasum -a 256 -c AnyTrans.dmg.sha256`。
 
 Apple Silicon 构建机已通过 Rust 测试和 Swift → Rust → C 模拟设备往返测试。打包后会验证临时签名和磁盘镜像，挂载 DMG，检查架构并从只读镜像启动自检。原生视图测试另行链接模拟设备，覆盖三套主题、常用目录与搜索。Android 真机连接、持续传输速度和大文件兼容性仍需实测。
 
@@ -57,7 +59,7 @@ Rust 预扫描整批文件，用累计字节数和单调时钟估算速率。至
 
 1. 解压后打开包含 Cargo.toml 的工程目录。双击 Build.command，或在该目录的终端运行 `bash Build.command`。
 2. 若缺少 Rust 或 libmtp，脚本列出缺失项并在你确认后经 Homebrew 安装。若缺少 Apple 开发工具，可先执行 `xcode-select --install`。已有 Rust 和 libmtp 时可直接运行 `bash Scripts/build.sh`。
-3. 脚本先跑测试，再编译 App、生成图标、嵌入两份动态库、执行本机临时签名、检查依赖和启动自检，最后在 dist 目录生成 DMG 与 SHA-256 文件。成功时会在访达选中 DMG。打开镜像，把 AnyTransMTP 拖进「应用程序」。本机构建未使用 Developer ID 签名，也未经 Apple 公证。
+3. 脚本先跑测试，再编译 App、生成图标、嵌入两份动态库、执行本机临时签名、检查依赖和启动自检，最后在 dist 目录生成 DMG 与 SHA-256 文件。成功时会在访达选中 DMG。打开镜像，把 AnyTrans 拖进「应用程序」。本机构建未使用 Developer ID 签名，也未经 Apple 公证。
 4. 如需清理中间产物，移除源码目录下的 target 和 .build 即可。构建工具和依赖占用的磁盘空间与 App 自身体积独立计算。脚本末尾输出 App 和 DMG 的实际占用。
 
 仓库附带 .github/workflows/macos.yml，推送后在 macOS runner 上跑同一脚本并保存构建工件，不发布 Release。
@@ -66,6 +68,12 @@ Rust 预扫描整批文件，用累计字节数和单调时钟估算速率。至
 
 [OpenMTP 5da350b](https://github.com/ganeshrvel/openmtp/tree/5da350b69c6d0d4aed67a063498ee89c7448400a) 的 FileExplorerKalamDataSource、Kalam.js、ffi/kalam/native/kalam.go、helpers.go 和 go.mod 展示了设备通信的调用过程。应用用 Koffi 调用 Go 动态库，交由 go-mtpx 和 go-mtpfs 完成设备初始化、存储枚举、目录遍历和文件读写。上传和下载分成预处理、进度、完成三种回调，传输数据包含已用时间、速度和单文件及整批大小。
 
-AnyTransMTP 的 Swift 端以串行队列调用 Rust 静态库。Rust 持有独占设备会话，管理目录树、冲突、文件描述符、回调和取消。Native/usb.c 只适配 libmtp 的 C 结构与所有权。按需查询当前目录，不缓存整部手机。没有使用 OpenMTP 的 Go 库或客户端二进制，设备兼容性需要单独测试。
+AnyTrans 的 Swift 端以串行队列调用 Rust 静态库。Rust 持有独占设备会话，管理目录树、冲突、文件描述符、回调和取消。Native/usb.c 只适配 libmtp 的 C 结构与所有权。按需查询当前目录，不缓存整部手机。没有使用 OpenMTP 的 Go 库或客户端二进制，设备兼容性需要单独测试。
 
 视觉参考 [LaunchAnything ad2ebe0](https://github.com/JohnsonGarden/launchanything/tree/ad2ebe07ce5f03806be6bb9b8e865b08ba1f3a58) 的 src/styles.css、App.tsx、ThemeSwitch 和 LanguageSwitch。沿用 232 点侧栏、玫瑰轻语、晴光漫野、月下墨影、顶栏语言切换和 ⌘K。第三方说明见 Notices。
+
+## 许可证
+
+AnyTrans 的自有代码采用 [MIT 许可证](LICENSE)，版权署名为 JohnsonGarden。项目参考了 [OpenMTP 的 MIT 许可项目](https://github.com/ganeshrvel/openmtp/blob/master/LICENSE) 的通信架构，未嵌入其代码或二进制。
+
+应用动态链接的 libmtp 和 libusb 保留 LGPL-2.1-or-later 许可。LaunchAnything 的 MIT 许可声明一并保留。详见 [Notices](Notices/) 和应用包内的 `Contents/Resources/Notices`。
