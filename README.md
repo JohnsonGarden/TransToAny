@@ -1,18 +1,18 @@
 # TransToAny
 
-[![macOS build](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml)
-[![Preview v0.1.2](https://img.shields.io/badge/preview-v0.1.2-d1244f)](https://github.com/JohnsonGarden/TransToAny/actions/runs/50030076189/artifacts/17104446686)
-[![macOS 14+ · Apple Silicon](https://img.shields.io/badge/macOS%2014%2B-Apple%20Silicon-555555?logo=apple)](https://github.com/JohnsonGarden/TransToAny#first-transfer)
-[![Swift + Rust](https://img.shields.io/badge/Swift%20%2B%20Rust-native-F05138)](https://github.com/JohnsonGarden/TransToAny#build-and-test)
+[![macOS build](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml/badge.svg?branch=dev)](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml)
+[![Preview v0.2.0](https://img.shields.io/badge/preview-v0.2.0-d1244f)](https://github.com/JohnsonGarden/TransToAny/actions/runs/50088992992/artifacts/17131987444)
+[![macOS 14+ · Apple Silicon](https://img.shields.io/badge/macOS%2014%2B-Apple%20Silicon-555555?logo=apple)](#first-transfer-in-default-mode)
+[![Swift + Rust](https://img.shields.io/badge/Swift%20%2B%20Rust-native-F05138)](#build-and-test)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **USB file transfers between Mac and Android.** Browse your phone, send a folder from Finder or save a batch to your Mac. See the current file, transfer speed, time remaining and estimated finish time in one window.
 
-[简体中文](README.zh-CN.md) · [Download 0.1.2 · Apple Silicon](https://github.com/JohnsonGarden/TransToAny/actions/runs/50030076189/artifacts/17104446686) · [Build history](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml) · [Report an issue](https://github.com/JohnsonGarden/TransToAny/issues)
+[简体中文](README.zh-CN.md) · [Download 0.2.0 · Apple Silicon](https://github.com/JohnsonGarden/TransToAny/actions/runs/50088992992/artifacts/17131987444) · [Build history](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml) · [Report an issue](https://github.com/JohnsonGarden/TransToAny/issues)
 
 ![TransToAny showing a simulated transfer](docs/transtoany-en.png)
 
-## First transfer
+## First transfer in Default mode
 
 1. On **Apple Silicon running macOS 14 or later**, use the download link above or open a successful run in Build history and download the **TransToAny** artifact. GitHub requires sign-in and artifacts expire. Extract the ZIP. In the extracted directory run `shasum -a 256 -c TransToAny.dmg.sha256`. Open the DMG and drag TransToAny to Applications. The preview is ad hoc signed and has no Apple notarization. Build from source if you prefer.
 2. Quit other phone transfer clients, connect one unlocked phone with a USB data cable and select **File transfer** in Android’s USB notification. Allow access. Choose **EN** in the upper right and click **Reconnect** if needed. No USB debugging, companion app or account is needed to transfer files.
@@ -37,6 +37,18 @@ Right-click for rename or permanent file deletion. Deletion skips the Trash. Fol
 <img src="docs/transtoany-delete-rose.png" width="49%" alt="Confirm deletion">
 
 </details>
+
+## Geek mode · Two-pane transfers
+
+Choose **Geek** at the top to browse your Mac on the left and Android on the right. TransToAny starts in Default mode on first launch and remembers the last mode and each pane’s view.
+
+![Geek mode with a Mac list and Android icons using a simulated device](docs/transtoany-dual-en.png)
+
+1. Click the path on the left to choose a Mac folder. Double-click a folder on either side to enter it. Use the up arrow to go back. Browsing on the left keeps your Default download location unchanged.
+2. Switch between list and icon views independently. Use ⌘-click for multiple items or Shift-click for a range. Changing views preserves selection. Editing a search clears selection in that pane.
+3. Select items on the left and click **Send →** or press ⌘U to copy them to the current phone folder. Select items on the right and click **← Receive** or press ⌘D to copy them to the current Mac folder. Originals stay in place. You can cancel a transfer and switch modes once idle.
+
+Double-click a Mac file to reveal it in Finder or a phone file to download it. Both panes support creating folders and renaming items. The Mac pane skips hidden entries, symlinks and special files. Copying a whole folder can include hidden files inside it. Symlinks and special files stop the batch.
 
 ## Before moving important files
 

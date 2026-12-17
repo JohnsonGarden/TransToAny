@@ -1,18 +1,18 @@
 # TransToAny
 
-[![macOS build](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml)
-[![Preview v0.1.2](https://img.shields.io/badge/preview-v0.1.2-d1244f)](https://github.com/JohnsonGarden/TransToAny/actions/runs/50030076189/artifacts/17104446686)
-[![macOS 14+ · Apple Silicon](https://img.shields.io/badge/macOS%2014%2B-Apple%20Silicon-555555?logo=apple)](https://github.com/JohnsonGarden/TransToAny/blob/main/README.zh-CN.md#第一次传输)
-[![Swift + Rust](https://img.shields.io/badge/Swift%20%2B%20Rust-native-F05138)](https://github.com/JohnsonGarden/TransToAny/blob/main/README.zh-CN.md#构建与测试)
+[![macOS build](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml/badge.svg?branch=dev)](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml)
+[![Preview v0.2.0](https://img.shields.io/badge/preview-v0.2.0-d1244f)](https://github.com/JohnsonGarden/TransToAny/actions/runs/50088992992/artifacts/17131987444)
+[![macOS 14+ · Apple Silicon](https://img.shields.io/badge/macOS%2014%2B-Apple%20Silicon-555555?logo=apple)](https://github.com/JohnsonGarden/TransToAny/blob/dev/README.zh-CN.md#默认版第一次传输)
+[![Swift + Rust](https://img.shields.io/badge/Swift%20%2B%20Rust-native-F05138)](https://github.com/JohnsonGarden/TransToAny/blob/dev/README.zh-CN.md#构建与测试)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **用一根 USB 数据线，在 Mac 和 Android 手机之间互传文件。** 从访达拖入整个文件夹，或把手机里的照片批量存到 Mac。传输时可以看到当前文件、整体进度、速度、预计剩余时间和完成时刻。
 
-[English](README.md) · [下载 0.1.2 · Apple Silicon](https://github.com/JohnsonGarden/TransToAny/actions/runs/50030076189/artifacts/17104446686) · [构建记录](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml) · [反馈问题](https://github.com/JohnsonGarden/TransToAny/issues)
+[English](README.md) · [下载 0.2.0 · Apple Silicon](https://github.com/JohnsonGarden/TransToAny/actions/runs/50088992992/artifacts/17131987444) · [构建记录](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml) · [反馈问题](https://github.com/JohnsonGarden/TransToAny/issues)
 
 ![模拟手机传输界面](docs/transtoany-rose.png)
 
-## 第一次传输
+## 默认版第一次传输
 
 1. 适用于 **Apple Silicon 和 macOS 14 及以上版本**。登录 GitHub，通过上方链接下载并解压，也可以在构建记录中选择成功的任务，下载 **TransToAny** 并解压。进入解压目录运行 `shasum -a 256 -c TransToAny.dmg.sha256` 校验。打开 DMG，把应用拖进「应用程序」。预览版采用临时签名，未经 Apple 公证。构建产物有保留期限，也可以从源码构建。
 2. 退出其他占用手机的传输工具，用数据线连接 Mac，解锁手机，在 USB 通知中选择「文件传输」并允许访问。必要时点击「重新连接」。传输无需账号、手机端应用或 USB 调试。
@@ -37,6 +37,18 @@
 <img src="docs/transtoany-delete-rose.png" width="49%" alt="删除确认">
 
 </details>
+
+## 极客版 · 双栏传输
+
+在顶部选择 **极客版**，左侧浏览 Mac，右侧浏览 Android。首次打开应用时使用默认版。应用会记住上次使用的模式和两侧各自的视图。
+
+![极客版双栏，左侧 Mac 列表，右侧 Android 图标，使用模拟设备](docs/transtoany-dual-rose.png)
+
+1. 点击左侧路径选择 Mac 文件夹。双击任一侧的文件夹进入，点向上箭头返回上级。左侧路径不会更改默认版的下载位置。
+2. 用两侧右上角的按钮独立切换列表和图标。按住 ⌘ 多选，按住 Shift 连选。切换视图会保留选择，更改搜索词会清空该侧选择。
+3. 选中左侧文件，点 **发送 →** 或按 ⌘U 复制到手机当前目录。选中右侧文件，点 **← 接收** 或按 ⌘D 复制到 Mac 当前目录。源文件会保留。传输时可以查看进度或取消，完成后再切换模式。
+
+双击 Mac 文件可在访达中定位，双击手机文件可下载。两侧都支持新建文件夹和重命名。Mac 端不显示隐藏项目、符号链接或特殊文件。复制整个文件夹时，其中的隐藏文件仍可能被包含，遇到符号链接或特殊文件会中止。
 
 ## 传重要文件前
 
