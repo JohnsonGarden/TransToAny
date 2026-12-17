@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>AnyTransMTP</string>
+<key>CFBundleName</key><string>AnyTransMTP</string>
+<key>CFBundleDisplayName</key><string>anytrans</string>
+<key>CFBundleIdentifier</key><string>io.github.johnsongarden.anytrans.mtp</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+<key>CFBundleLocalizations</key><array><string>zh_CN</string><string>en</string></array>
+<key>CFBundleIconFile</key><string>AnyTransMTP.icns</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+<key>NSDownloadsFolderUsageDescription</key><string>将你选中的手机文件保存到下载文件夹，或将本地文件发送到手机。</string>
+<key>NSRemovableVolumesUsageDescription</key><string>读取或保存你指定的传输文件。</string>
+</dict></plist>

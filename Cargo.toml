@@ -1,0 +1,12 @@
+[package]
+name = "anytrans"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[lib]
+crate-type = ["staticlib", "rlib"]
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
