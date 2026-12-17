@@ -72,7 +72,7 @@ echo "已生成 $PWD/$dmg"
   mounted="$mountpoint/AnyTransMTP.app"
   codesign --verify --strict --deep "$mounted"
   binary="$mounted/Contents/MacOS/AnyTransMTP"
-  lipo -verify_arch "$arch" "$binary"
+  test "$(lipo -archs "$binary")" = "$arch"
   "$binary" --self-test
   echo "Mounted DMG passed ($arch)"
 )
