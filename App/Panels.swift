@@ -1,0 +1,233 @@
+import AppKit
+import SwiftUI
+
+struct PanelBounds: PreferenceKey {
+  static let defaultValue: [Panel: Anchor<CGRect>] = [:]
+  static func reduce(value: inout [Panel: Anchor<CGRect>], nextValue: () -> [Panel: Anchor<CGRect>])
+  {
+    value.merge(nextValue(), uniquingKeysWith: { _, new in new })
+  }
+}
+
+extension View {
+  func panelAnchor(_ panel: Panel) -> some View {
+    anchorPreference(key: PanelBounds.self, value: .bounds) { [panel: $0] }
+  }
+}
+
+private struct Choice: View {
+  let skin: Skin
+  let title: String
+  var icon: String = ""
+  var dot: Color?
+  var selected = false
+  var danger = false
+  let perform: () -> Void
+  @State private var hover = false
+  var body: some View {
+    Button(action: perform) {
+      HStack(spacing: 10) {
+        if let dot {
+          RoundedRectangle(cornerRadius: 5).fill(dot).frame(width: 16, height: 16)
+        } else {
+          Image(systemName: icon).frame(width: 16)
+        }
+        Text(verbatim: title).lineLimit(1).truncationMode(.middle)
+        Spacer(minLength: 4)
+        if selected { Image(systemName: "checkmark").font(.caption.bold()) }
+      }.fontWeight(selected ? .semibold : .medium)
+        .foregroundStyle(danger ? skin.danger : selected || hover ? skin.action : skin.ink)
+        .padding(.horizontal, 11).frame(height: 36)
+        .background(
+          hover ? skin.edge.opacity(0.46) : selected ? skin.tint : .clear,
+          in: RoundedRectangle(cornerRadius: 9)
+        ).contentShape(Rectangle())
+    }.buttonStyle(.plain).onHover { hover = $0 }
+      .accessibilityAddTraits(selected ? .isSelected : [])
+  }
+}
+
+extension Browser {
+  @ViewBuilder func presentation(_ panel: Panel, _ anchors: PanelBounds.Value, _ geo: GeometryProxy)
+    -> some View
+  {
+    ZStack(alignment: .topLeading) {
+      Color.black.opacity(panel.modal ? 0.26 : 0.001)
+        .contentShape(Rectangle()).onTapGesture { if !panel.modal { w.dismiss() } }
+      if panel.modal {
+        editor(panel).frame(maxWidth: .infinity, maxHeight: .infinity)
+      } else if let anchor = anchors[panel] {
+        let rect = geo[anchor]
+        let width: CGFloat = panel == .trail ? 264 : 208
+        let left =
+          panel == .actions
+          ? rect.minX + w.menuPoint.x : panel == .themes ? rect.maxX - width : rect.minX
+        let top = panel == .actions ? rect.minY + w.menuPoint.y : rect.maxY + 7
+        choices(panel).padding(6).frame(width: width).card(skin, 14)
+          .shadow(color: .black.opacity(0.13), radius: 14, y: 6)
+          .offset(
+            x: min(max(12, left), geo.size.width - width - 12),
+            y: min(top, geo.size.height - (panel == .trail ? 284 : 140)))
+      }
+    }
+    .onExitCommand { w.dismiss() }
+  }
+
+  @ViewBuilder func choices(_ panel: Panel) -> some View {
+    VStack(spacing: 2) {
+      switch panel {
+      case .themes:
+        ForEach(Skin.allCases, id: \.rawValue) { option in
+          Choice(skin: skin, title: option.title(zh), dot: option.dot, selected: option == skin) {
+            w.dismiss()
+            theme = option.rawValue
+          }
+        }
+      case .trail:
+        ScrollViewReader { scroll in
+          ScrollView {
+            VStack(spacing: 2) {
+              ForEach(0..<(w.path.count + 1), id: \.self) { depth in
+                let name =
+                  depth == 0 ? storageLabel(w.current?.name ?? "Android") : w.path[depth - 1].name
+                Choice(
+                  skin: skin, title: name, icon: depth == 0 ? "internaldrive" : "folder.fill",
+                  selected: depth == w.path.count
+                ) {
+                  w.dismiss()
+                  if depth < w.path.count { w.navigate(Array(w.path.prefix(depth))) }
+                }.id(depth)
+              }
+            }
+          }.scrollBounceBehavior(.basedOnSize)
+            .frame(height: CGFloat(min(7, w.path.count + 1) * 38 - 2))
+            .onAppear { scroll.scrollTo(w.path.count, anchor: .bottom) }
+        }
+      case .actions:
+        Choice(skin: skin, title: t("存到 Mac", "Save to Mac"), icon: "arrow.down.to.line") {
+          w.dismiss()
+          download(w.selected)
+        }
+        if w.selected.count == 1, let entry = w.rows.first(where: { w.selected.contains($0.id) }) {
+          Choice(skin: skin, title: t("重命名", "Rename"), icon: "pencil") {
+            w.present(.rename, entry: entry)
+          }
+          if !entry.folder {
+            skin.edge.frame(height: 1).padding(.horizontal, 8)
+            Choice(
+              skin: skin, title: t("永久删除…", "Delete permanently…"), icon: "trash", danger: true
+            ) {
+              w.present(.remove, entry: entry)
+            }
+          }
+        }
+      default: EmptyView()
+      }
+    }
+  }
+
+  func editor(_ panel: Panel) -> some View {
+    let deleting = panel == .remove
+    let creating = panel == .mkdir
+    let title =
+      deleting
+      ? t("永久删除文件？", "Permanently delete file?")
+      : creating ? t("新建文件夹", "New folder") : t("重命名", "Rename")
+    let valid =
+      !w.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      && ![".", ".."].contains(w.draft) && !w.draft.contains("/") && w.draft != w.target?.name
+    return VStack(alignment: .leading, spacing: 18) {
+      HStack(spacing: 12) {
+        Image(systemName: deleting ? "trash" : creating ? "folder.badge.plus" : "pencil")
+          .font(.system(size: 17, weight: .semibold)).foregroundStyle(
+            deleting ? skin.danger : skin.action
+          )
+          .frame(width: 36, height: 36).background(
+            skin.tint, in: RoundedRectangle(cornerRadius: 11))
+        Text(title).font(.system(size: 19, weight: .bold))
+      }
+      if deleting {
+        Text(verbatim: w.target?.name ?? "").fontWeight(.semibold).lineLimit(3).truncationMode(
+          .middle)
+        Text(
+          t("文件将从手机中永久删除，不会进入废纸篓。", "This removes the file from your phone. It won’t go to Trash.")
+        )
+        .foregroundStyle(skin.soft).fixedSize(horizontal: false, vertical: true)
+      } else {
+        TextField(t("输入名称", "Name"), text: $w.draft)
+          .textFieldStyle(.plain).focused($nameFocused).padding(.horizontal, 12).frame(height: 40)
+          .background(skin.ground, in: RoundedRectangle(cornerRadius: 10))
+          .overlay(RoundedRectangle(cornerRadius: 10).stroke(nameFocused ? skin.light : skin.edge))
+          .onAppear { nameFocused = true }
+      }
+      HStack(spacing: 10) {
+        Spacer()
+        Button(t("取消", "Cancel")) { w.dismiss() }
+          .buttonStyle(ActionStyle(skin: skin)).keyboardShortcut(.cancelAction)
+        if deleting {
+          Button(t("永久删除", "Delete permanently")) {
+            if let entry = w.target, !entry.folder, w.ready {
+              w.run(.remove, [String(entry.id), entry.name])
+            }
+          }.buttonStyle(ActionStyle(skin: skin, primary: true, danger: true)).disabled(!w.ready)
+        } else {
+          Button(creating ? t("创建", "Create") : t("保存", "Save")) {
+            if creating {
+              w.run(.mkdir, [w.draft])
+            } else if let entry = w.target {
+              w.run(.rename, [String(entry.id), entry.name, w.draft])
+            }
+          }.buttonStyle(ActionStyle(skin: skin, primary: true))
+            .keyboardShortcut(.defaultAction).disabled(!valid || !w.ready)
+        }
+      }
+    }.padding(24).frame(width: 402).card(skin, 20)
+      .shadow(color: .black.opacity(0.17), radius: 22, y: 10)
+  }
+}
+
+// Keep NSTableView's selection, scrolling and column resizing. Only consume a
+// secondary click or double click inside an actual row of this table.
+struct TableClicks: NSViewRepresentable {
+  let action: (Int, CGPoint, Bool) -> Void
+  func makeNSView(context: Context) -> Listener { Listener() }
+  func updateNSView(_ view: Listener, context: Context) { view.action = action }
+  static func dismantleNSView(_ view: Listener, coordinator: ()) { view.stop() }
+
+  final class Listener: NSView {
+    var action: ((Int, CGPoint, Bool) -> Void)?
+    var monitor: Any?
+    override var isFlipped: Bool { true }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    func stop() {
+      if let monitor { NSEvent.removeMonitor(monitor) }
+      monitor = nil
+    }
+    override func viewDidMoveToWindow() {
+      super.viewDidMoveToWindow()
+      stop()
+      guard window != nil else { return }
+      monitor = NSEvent.addLocalMonitorForEvents(matching: [.rightMouseDown, .leftMouseDown]) {
+        [weak self] event in
+        let secondary = event.type == .rightMouseDown || event.modifierFlags.contains(.control)
+        guard secondary || event.clickCount == 2, let self, let window = self.window,
+          event.window === window, let root = window.contentView
+        else { return event }
+        let p = self.convert(event.locationInWindow, from: nil)
+        guard self.bounds.contains(p) else { return event }
+        var hit = root.hitTest(
+          root.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow)
+        while let view = hit {
+          if let table = view as? NSTableView {
+            let row = table.row(at: table.convert(event.locationInWindow, from: nil))
+            guard row >= 0 else { return event }
+            self.action?(row, p, secondary)
+            return nil
+          }
+          hit = view.superview
+        }
+        return event
+      }
+    }
+  }
+}

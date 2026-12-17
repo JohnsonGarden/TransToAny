@@ -29,6 +29,7 @@ enum Skin: String, CaseIterable {
   var tint: Color { tone(0xfff0f5, 0xe5f3fa, 0x27272a) }
   var light: Color { tone(0xe16c94, 0x7db9d2, 0xd4d4d8) }
   var dot: Color { tone(0xeba9c3, 0xdfbb8c, 0x646b85) }
+  var danger: Color { tone(0xb51d3c, 0xb53237, 0xff8c93) }
   var green: Color { tone(0x178b69, 0x4f5e39, 0x34d399) }
   var gradient: LinearGradient {
     .init(colors: [light, action], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -37,7 +38,9 @@ enum Skin: String, CaseIterable {
 struct ActionStyle: ButtonStyle {
   let skin: Skin
   let primary: Bool
-  init(skin: Skin, primary: Bool = false) {
+  let danger: Bool
+  init(skin: Skin, primary: Bool = false, danger: Bool = false) {
+    self.danger = danger
     self.skin = skin
     self.primary = primary
   }
@@ -48,7 +51,7 @@ struct ActionStyle: ButtonStyle {
       .padding(.horizontal, 14).frame(height: 36)
       .foregroundStyle(primary ? skin.onAction : skin.ink)
       .background(
-        primary ? skin.action : hover ? skin.tint : skin.card,
+        primary ? (danger ? skin.danger : skin.action) : hover ? skin.tint : skin.card,
         in: RoundedRectangle(cornerRadius: 10)
       )
       .overlay(RoundedRectangle(cornerRadius: 10).stroke(primary ? .clear : skin.edge))

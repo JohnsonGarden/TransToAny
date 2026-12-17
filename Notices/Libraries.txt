@@ -1,5 +1,5 @@
-AnyTrans — Copyright (c) 2026 JohnsonGarden. MIT License.
-See AnyTrans-MIT.txt in the app or LICENSE at the repository root.
+TransToAny — Copyright (c) 2026 JohnsonGarden. MIT License.
+See TransToAny-MIT.txt in the app or LICENSE at the repository root.
 
 The macOS build dynamically links libmtp and libusb, distributed under the
 GNU Lesser General Public License (LGPL-2.1-or-later, see LGPL-2.1.txt). The libraries remain

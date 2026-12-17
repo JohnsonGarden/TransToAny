@@ -1,0 +1,39 @@
+# TransToAny
+
+**用一根 USB 数据线，在 Mac 和 Android 手机之间互传文件。** 从访达拖入整个文件夹，或把手机里的照片批量存到 Mac。传输时可以看到当前文件、整体进度、速度、预计剩余时间和完成时刻。
+
+[English](README.md) · [下载 Apple Silicon 构建](https://github.com/JohnsonGarden/TransToAny/actions/workflows/macos.yml) · [MIT 许可证](LICENSE)
+
+## 第一次传输
+
+1. 适用于 **Apple Silicon 和 macOS 14 及以上版本**。登录 GitHub，打开上方链接中成功的构建，下载 **TransToAny** 并解压。进入解压目录运行 `shasum -a 256 -c TransToAny.dmg.sha256` 校验。打开 DMG，把应用拖进「应用程序」。预览版采用临时签名，未经 Apple 公证。构建产物有保留期限，也可以从源码构建。
+2. 退出其他占用手机的传输工具，用数据线连接 Mac，解锁手机，在 USB 通知中选择「文件传输」并允许访问。必要时点击「重新连接」。传输无需账号、手机端应用或 USB 调试。
+3. 在左侧选择存储设备，双击文件夹进入。点击列表上方的文件夹名，可跳转到任意上级目录。根目录只显示存储名称。
+4. 从访达拖入文件或文件夹即可发送。下载前先看左下角的保存位置，选中手机文件后点击「存到 Mac」，也可以双击单个文件下载。传输结束后点左下角的推出按钮断开。
+
+| 操作 | 快捷键 |
+| --- | --- |
+| 发送到手机 / 存到 Mac | ⌘U / ⌘D |
+| 搜索当前文件夹 | ⌘K |
+| 返回上级 / 刷新 | ⌘↑ / ⌘R |
+| 新建文件夹 | ⇧⌘N |
+
+右键可以重命名或永久删除单个文件。删除不会进入废纸篓。目录菜单、文件操作和确认弹窗随应用主题变化。选择本地文件或保存位置时会打开 macOS 系统窗口。
+
+## 传重要文件前
+
+建议先用副本试传。预览版一次处理一个批次，遇到重名会停止。下载先写临时文件，检查长度后再以不覆盖已有文件的方式改名。上传会核对手机返回的文件信息。两种检查都没有比对文件内容哈希。取消可能在手机上留下不完整文件，暂不支持断点续传。不同机型的兼容性和超过 4 GB 的传输仍需真机验证。传输记录只保留在内存中，最多 100 条，退出即清空。
+
+## 构建与测试
+
+安装 Xcode 命令行工具和 Homebrew，在仓库根目录运行 `bash Build.command`。脚本会提示安装缺少的 Rust 和 libmtp，随后生成并验证 `dist/TransToAny.dmg`。运行 `bash Scripts/test.sh` 可执行 Rust 测试和模拟设备测试，加上 `--probe` 可尝试连接真机。自动构建还会挂载磁盘镜像，运行包内程序，并用模拟数据渲染 SwiftUI 界面。
+
+## 致谢
+
+特别感谢 **[OpenMTP](https://github.com/ganeshrvel/openmtp)** 的作者 **[Ganesh Rathinavel](https://github.com/ganeshrvel)** 和所有贡献者。你们让 Mac 和 Android 之间的文件传输变得更方便。OpenMTP 在设备连接、存储枚举和传输进度管理上的实现为本项目提供了参考。TransToAny 独立实现了 SwiftUI 界面、Rust 传输引擎和 C 适配层，未打包 OpenMTP 的源码或二进制文件。
+
+三套主题和交互设计参考了 [LaunchAnything](https://github.com/JohnsonGarden/launchanything)。
+
+## 开源许可
+
+TransToAny 采用 [MIT 许可证](LICENSE)，版权所有 © 2026 JohnsonGarden。随包分发的 libmtp 和 libusb 动态库保留 LGPL-2.1-or-later 许可。详见 [Notices](Notices/)、应用内的 `Contents/Resources/Notices` 和同次构建的 **Library-sources** 源码包。

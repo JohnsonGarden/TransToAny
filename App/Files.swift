@@ -17,19 +17,23 @@ extension Browser {
         }
         .keyboardShortcut("r").disabled(!w.ready)
         Divider().frame(height: 16)
-        Menu {
-          Button(w.current?.name ?? "Android") { w.navigate([]) }
-          ForEach(w.path.indices, id: \.self) { index in
-            Button(w.path[index].name) { w.navigate(Array(w.path.prefix(index + 1))) }
-          }
-        } label: {
-          HStack {
-            Text(w.path.last?.name ?? w.current?.name ?? "Android").lineLimit(1).truncationMode(
-              .middle)
-            Image(systemName: "chevron.down").font(.caption)
-          }
-        }.menuStyle(.borderlessButton).menuIndicator(.hidden).disabled(!w.ready)
-          .help(([w.current?.name ?? ""] + w.path.map(\.name)).joined(separator: " / "))
+        if w.path.isEmpty {
+          Label(storageLabel(w.current?.name ?? "Android"), systemImage: "internaldrive")
+            .fontWeight(.semibold).foregroundStyle(skin.action).lineLimit(1)
+        } else {
+          Button {
+            w.panel = .trail
+          } label: {
+            HStack(spacing: 7) {
+              Image(systemName: "folder.fill")
+              Text(w.path.last?.name ?? "").lineLimit(1).truncationMode(.middle)
+              Image(systemName: w.panel == .trail ? "chevron.up" : "chevron.down").font(.caption)
+            }.fontWeight(.semibold).padding(.horizontal, 10).frame(height: 32)
+              .foregroundStyle(skin.action).background(
+                skin.tint, in: RoundedRectangle(cornerRadius: 9))
+          }.disabled(!w.ready).panelAnchor(.trail)
+            .help(([w.current?.name ?? ""] + w.path.map(\.name)).joined(separator: " / "))
+        }
         Spacer()
         HStack(spacing: 7) {
           Image(systemName: "magnifyingglass")
@@ -68,7 +72,9 @@ extension Browser {
           targeted && w.ready ? skin.action : .clear, lineWidth: 2)
       )
       .dropDestination(for: URL.self) { urls, _ in
-        guard w.ready, !urls.isEmpty, urls.allSatisfy({ $0.isFileURL }) else { return false }
+        guard w.panel == nil, w.ready, !urls.isEmpty, urls.allSatisfy({ $0.isFileURL }) else {
+          return false
+        }
         upload(urls)
         return true
       } isTargeted: {
@@ -100,31 +106,21 @@ extension Browser {
       }.width(min: 135, ideal: 162, max: 200)
     }.tableStyle(.inset(alternatesRowBackgrounds: false))
       .scrollContentBackground(.hidden)
-      .contextMenu(forSelectionType: UInt32.self) { ids in
-        if !ids.isEmpty {
-          Button(t("存到 Mac", "Save to Mac")) { download(ids) }
-          if ids.count == 1, let i = w.rows.first(where: { ids.contains($0.id) }) {
-            Button(t("重命名", "Rename")) {
-              item = i
-              draft = i.name
-              edit = .rename
-            }
-            if !i.folder {
-              Divider()
-              Button(t("永久删除…", "Delete permanently…"), role: .destructive) {
-                item = i
-                deletion = true
-              }
-            }
+      .background {
+        TableClicks { row, point, secondary in
+          guard w.ready, w.panel == nil, w.visible.indices.contains(row) else { return }
+          let entry = w.visible[row]
+          if !w.selected.contains(entry.id) { w.selected = [entry.id] }
+          if secondary {
+            w.menuPoint = point
+            w.panel = .actions
+          } else if entry.folder && w.selected.count == 1 {
+            w.navigate(w.path + [entry])
+          } else {
+            download(w.selected)
           }
         }
-      } primaryAction: { ids in
-        if ids.count == 1, let i = w.rows.first(where: { ids.contains($0.id) }), i.folder {
-          w.navigate(w.path + [i])
-        } else {
-          download(ids)
-        }
-      }
+      }.panelAnchor(.actions)
       .overlay {
         if w.visible.isEmpty && w.idle {
           VStack(spacing: 10) {
@@ -146,24 +142,6 @@ extension Browser {
     }
   }
 
-  var editor: some View {
-    VStack(alignment: .leading, spacing: 19) {
-      Text(edit == .mkdir ? t("新建文件夹", "New folder") : t("重命名", "Rename")).font(.title2.bold())
-      TextField(t("输入名称", "Name"), text: $draft).textFieldStyle(.roundedBorder)
-      HStack {
-        Spacer()
-        Button(t("取消", "Cancel")) { edit = nil }.keyboardShortcut(.cancelAction)
-        Button(t("确定", "Save")) {
-          if edit == .mkdir {
-            w.run(.mkdir, [draft])
-          } else if let i = item {
-            w.run(.rename, [String(i.id), i.name, draft])
-          }
-          edit = nil
-        }.keyboardShortcut(.defaultAction).disabled(draft.isEmpty || !w.ready)
-      }
-    }.padding(26).frame(width: 390)
-  }
   func chooseDestination() {
     let panel = NSOpenPanel()
     panel.canChooseDirectories = true

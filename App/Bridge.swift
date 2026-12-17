@@ -67,7 +67,7 @@ private final class Receiver {
   }
 }
 enum Bridge {
-  static let worker = DispatchQueue(label: "anytrans.usb", qos: .userInitiated)
+  static let worker = DispatchQueue(label: "transtoany.usb", qos: .userInitiated)
   static func run(
     _ op: Op, _ store: UInt32 = 0, _ parent: UInt32 = 0,
     _ args: [String] = [], progress: @escaping (Sample) -> Void = { _ in }
@@ -80,7 +80,7 @@ enum Bridge {
       data.append(0)
     }
     data.withUnsafeBufferPointer { buffer in
-      _ = anytrans_run(
+      _ = transtoany_run(
         op.rawValue, store, parent, buffer.baseAddress, buffer.count,
         {
           ptr, kind, raw, a, b, c, d in

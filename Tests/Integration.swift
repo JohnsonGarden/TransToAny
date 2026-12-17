@@ -17,7 +17,7 @@ import Foundation
     let payload = Data([0, 1, 2, 3, 255, 0, 5])
     try payload.write(to: source.appendingPathComponent("夏天/海边 🌊.jpg"))
     try Data().write(to: source.appendingPathComponent("空文件"))
-    anytrans_prepare()
+    transtoany_prepare()
     let info = Bridge.run(.connect)
     precondition(info.model == "Test Android" && info.stores.first?.id == 9)
     precondition(Bridge.run(.list, 9).rows.isEmpty)
@@ -36,12 +36,12 @@ import Foundation
     let sub = children.first(where: { $0.folder })!
     let file = Bridge.run(.list, 9, sub.id).rows[0]
     let cancel = Bridge.run(.download, 9, sub.id, [dest.path, String(file.id)]) { _ in
-      anytrans_cancel()
+      transtoany_cancel()
     }
     precondition(cancel.error == "cancel")
     let after = try fm.contentsOfDirectory(atPath: dest.path)
     precondition(after == ["相册"])
-    anytrans_prepare()
+    transtoany_prepare()
     precondition(Bridge.run(.mkdir, 9, 0, ["../unsafe"]).error.hasPrefix("name"))
     precondition(Bridge.run(.mkdir, 9, 0, ["照片"]).error.isEmpty)
     precondition(Bridge.run(.remove, 9, 0, [String(folder.id), folder.name]).error == "input")
@@ -49,7 +49,7 @@ import Foundation
       Bridge.run(.rename, 9, sub.id, [String(file.id), file.name, "new.jpg"]).error.isEmpty)
     precondition(Bridge.run(.remove, 9, sub.id, [String(file.id), file.name]).error == "changed")
     precondition(Bridge.run(.remove, 9, sub.id, [String(file.id), "new.jpg"]).error.isEmpty)
-    setenv("ANYTRANS_TEST_UNPLUG", "1", 1)
+    setenv("TRANSTOANY_TEST_UNPLUG", "1", 1)
     precondition(Bridge.run(.list, 9).error == "listing")
     precondition(Bridge.run(.close).error.isEmpty)
     precondition(remaining(61, true) == "约 1 分 1 秒")

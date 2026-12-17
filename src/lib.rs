@@ -212,11 +212,11 @@ fn active() -> Result<()> {
     }
 }
 #[no_mangle]
-pub extern "C" fn anytrans_prepare() {
+pub extern "C" fn transtoany_prepare() {
     CANCEL.store(false, Ordering::Relaxed)
 }
 #[no_mangle]
-pub extern "C" fn anytrans_cancel() {
+pub extern "C" fn transtoany_cancel() {
     CANCEL.store(true, Ordering::Relaxed)
 }
 fn request(op: i32, s: u32, p: u32, raw: &[u8], sink: Sink) -> Result<()> {
@@ -240,7 +240,7 @@ fn request(op: i32, s: u32, p: u32, raw: &[u8], sink: Sink) -> Result<()> {
 /// # Safety
 /// Input and callback context must remain live during this synchronous call.
 #[no_mangle]
-pub unsafe extern "C" fn anytrans_run(
+pub unsafe extern "C" fn transtoany_run(
     op: i32,
     s: u32,
     p: u32,

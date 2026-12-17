@@ -109,7 +109,7 @@ impl Drop for Partial {
 }
 fn save(path: &Path, bytes: u64, write: impl FnOnce(&File) -> Result<()>) -> Result<()> {
     let tmp = path.with_file_name(format!(
-        ".anytrans-{}-{}.part",
+        ".transtoany-{}-{}.part",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));
@@ -301,7 +301,7 @@ mod tests {
     use std::io::Write;
     fn temp() -> PathBuf {
         let p = std::env::temp_dir().join(format!(
-            "anytrans-test-{}-{}",
+            "transtoany-test-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

@@ -2,7 +2,7 @@ import Foundation
 
 @main struct Probe {
   static func main() {
-    anytrans_prepare()
+    transtoany_prepare()
     let result = Bridge.run(.connect)
     print("USB:", result.error.isEmpty ? "connected" : result.error)
     precondition(!result.error.isEmpty || !result.stores.isEmpty)

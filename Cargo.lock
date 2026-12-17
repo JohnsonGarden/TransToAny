@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "anytrans"
-version = "0.1.1"
+name = "transtoany"
+version = "0.1.2"

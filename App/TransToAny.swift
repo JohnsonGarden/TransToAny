@@ -20,20 +20,20 @@ import SwiftUI
 }
 
 #if !UI_CHECK
-  @main struct AnyTrans: App {
+  @main struct TransToAny: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     init() {
       if CommandLine.arguments.contains("--self-test") {
-        anytrans_prepare()
+        transtoany_prepare()
         guard Bridge.run(.list).error == "absent",
           remaining(65, true) == "约 1 分 5 秒"
         else { exit(1) }
-        print("AnyTrans bundle self-test passed")
+        print("TransToAny bundle self-test passed")
         exit(0)
       }
     }
     var body: some Scene {
-      Window("AnyTrans", id: "main") {
+      Window("TransToAny", id: "main") {
         Browser(w: delegate.state)
           .frame(minWidth: 970, minHeight: 650)
       }
@@ -52,10 +52,7 @@ import SwiftUI
   @AppStorage("destination") var destination = ""
   @FocusState var search: Bool
   @State var targeted = false
-  @State var edit: Op?
-  @State var item: Entry?
-  @State var draft = ""
-  @State var deletion = false
+  @FocusState var nameFocused: Bool
   var skin: Skin { Skin(rawValue: theme) ?? .rose }
   var mac: URL {
     if !destination.isEmpty { return URL(fileURLWithPath: destination, isDirectory: true) }
@@ -82,19 +79,20 @@ import SwiftUI
         }.padding(.horizontal, 32).padding(.vertical, 26)
       }.frame(maxWidth: .infinity, maxHeight: .infinity).background(skin.ground)
     }
+    .disabled(w.panel?.modal == true)
+    .allowsHitTesting(w.panel == nil)
+    .accessibilityHidden(w.panel != nil)
+    .overlayPreferenceValue(PanelBounds.self) { anchors in
+      GeometryReader { geo in
+        if let panel = w.panel {
+          presentation(panel, anchors, geo)
+        }
+      }
+    }
     .font(.system(size: 13)).foregroundStyle(skin.ink).tint(skin.action)
     .preferredColorScheme(skin == .monochrome ? .dark : .light)
     .environment(\.locale, Locale(identifier: zh ? "zh-Hans" : "en"))
     .onAppear { if !w.connected { w.connect() } }
-    .sheet(isPresented: Binding(get: { edit != nil }, set: { if !$0 { edit = nil } })) { editor }
-    .alert(t("永久删除手机上的文件？", "Permanently delete this file?"), isPresented: $deletion) {
-      Button(t("取消", "Cancel"), role: .cancel) {}
-      Button(t("永久删除", "Delete"), role: .destructive) {
-        if let i = item { w.run(.remove, [String(i.id), i.name]) }
-      }
-    } message: {
-      Text((item?.name ?? "") + t(" 不会进入废纸篓。", " will not go to Trash."))
-    }
   }
 
   var sidebar: some View {
@@ -105,8 +103,8 @@ import SwiftUI
           .background(skin.gradient, in: RoundedRectangle(cornerRadius: 11))
           .shadow(color: skin.action.opacity(0.16), radius: 5, y: 3)
         HStack(spacing: 0) {
-          Text("Any")
-          Text("Trans").foregroundStyle(skin.action)
+          Text("Trans")
+          Text("ToAny").foregroundStyle(skin.action)
         }.font(.system(size: 20, weight: .bold)).tracking(-0.8)
       }.padding(.leading, 10).padding(.top, 36).padding(.bottom, 32)
       caption(t("工作区", "WORKSPACE"))
@@ -182,7 +180,7 @@ import SwiftUI
       Divider()
       HStack {
         Image(systemName: "cable.connector")
-        Text("AnyTrans  v0.1.1")
+        Text("TransToAny  v0.1.2")
         Spacer()
         if w.connected {
           Button {
@@ -198,7 +196,7 @@ import SwiftUI
   }
   func storageLabel(_ name: String) -> String {
     switch name.lowercased() {
-    case "内部共享存储空间", "内部存储空间", "internal shared storage", "internal storage":
+    case "内部存储设备", "内部共享存储空间", "内部存储空间", "internal shared storage", "internal storage":
       return t("内部存储", "Internal storage")
     default: return name
     }
@@ -239,20 +237,15 @@ import SwiftUI
       Text(w.connected ? w.model : t("未连接", "Offline")).fontWeight(.medium).lineLimit(1)
       if w.busy == .list || w.busy == .connect { ProgressView().controlSize(.small) }
       Spacer()
-      HStack(spacing: 6) {
-        RoundedRectangle(cornerRadius: 5).fill(skin.dot).frame(width: 15, height: 15)
-        Menu {
-          ForEach(Skin.allCases, id: \.rawValue) { s in
-            Button {
-              theme = s.rawValue
-            } label: {
-              Label(s.title(zh), systemImage: s == skin ? "checkmark" : "circle.fill")
-            }
-          }
-        } label: {
+      Button {
+        w.panel = .themes
+      } label: {
+        HStack(spacing: 7) {
+          RoundedRectangle(cornerRadius: 5).fill(skin.dot).frame(width: 15, height: 15)
           Text(skin.title(zh))
-        }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-      }.padding(.horizontal, 12).frame(height: 34).card(skin, 17)
+          Image(systemName: "chevron.down").font(.caption2)
+        }.padding(.horizontal, 12).frame(height: 34).card(skin, 17)
+      }.buttonStyle(.plain).panelAnchor(.themes)
       HStack(spacing: 2) {
         ForEach([true, false], id: \.self) { cn in
           Button {
@@ -282,8 +275,7 @@ import SwiftUI
           .disabled(w.records.isEmpty)
       } else if w.connected {
         Button {
-          edit = .mkdir
-          draft = ""
+          w.present(.mkdir)
         } label: {
           Image(systemName: "folder.badge.plus")
         }

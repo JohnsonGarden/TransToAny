@@ -10,7 +10,7 @@ import SwiftUI
     app.finishLaunching()
     let directory = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-    for skin in Skin.allCases {
+    for (skin, chinese) in Skin.allCases.map({ ($0, true) }) + [(Skin.rose, false)] {
       let state = Workspace()
       state.model = "Pixel 9 Pro"
       state.stores = [
@@ -48,9 +48,9 @@ import SwiftUI
       state.sample = Sample(
         name: state.rows[4].name, index: 2, count: 3, sent: 3_840_000_000, total: 6_000_000_000,
         speed: 48_000_000, eta: 45)
-      let settings = UserDefaults(suiteName: "test.anytrans.\(skin.rawValue)")!
+      let settings = UserDefaults(suiteName: "test.transtoany.\(chinese).\(skin.rawValue)")!
       settings.set(skin.rawValue, forKey: "appearance")
-      settings.set(true, forKey: "chinese")
+      settings.set(chinese, forKey: "chinese")
       settings.set("/Users/Shared/Downloads", forKey: "destination")
       let view = Browser(w: state).defaultAppStorage(settings).frame(width: 1130, height: 740)
       let host = NSHostingView(rootView: view)
@@ -70,17 +70,54 @@ import SwiftUI
       host.cacheDisplay(in: host.bounds, to: bitmap)
       guard let data = bitmap.representation(using: .png, properties: [:]), data.count > 15000
       else { fatalError("Empty view") }
-      try data.write(to: directory.appendingPathComponent("anytrans-\(skin.rawValue).png"))
-      print("Window check passed", skin.rawValue, bitmap.pixelsWide, bitmap.pixelsHigh)
-      if skin == .rose {
-        state.busy = nil
-        state.selected = [14, 15]
-        RunLoop.main.run(until: Date().addingTimeInterval(0.45))
+      let suffix = chinese ? skin.rawValue : "en"
+      try data.write(to: directory.appendingPathComponent("transtoany-\(suffix).png"))
+      print("Window check passed", suffix, bitmap.pixelsWide, bitmap.pixelsHigh)
+      state.busy = nil
+      state.selected = [15]
+      func capture(_ name: String) throws -> Data {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.38))
         host.layoutSubtreeIfNeeded()
         host.displayIfNeeded()
         host.cacheDisplay(in: host.bounds, to: bitmap)
-        try bitmap.representation(using: .png, properties: [:])!.write(
-          to: directory.appendingPathComponent("anytrans-browse.png"))
+        let png = bitmap.representation(using: .png, properties: [:])!
+        try png.write(to: directory.appendingPathComponent("transtoany-\(name).png"))
+        return png
+      }
+      if chinese {
+        let browse = try capture("browse-\(suffix)")
+        state.panel = .trail
+        let pathMenu = try capture("trail-\(suffix)")
+        precondition(pathMenu != browse)
+        state.panel = .themes
+        let themes = try capture("themes-\(suffix)")
+        precondition(themes != pathMenu && themes != browse)
+        state.dismiss()
+        state.present(.remove, entry: state.rows[0])
+        precondition(state.panel == nil)
+        state.present(.remove, entry: state.rows[4])
+        let deletion = try capture("delete-\(suffix)")
+        precondition(deletion != browse && state.target?.id == 15)
+        state.dismiss()
+        precondition(state.draft.isEmpty && state.target == nil && state.panel == nil)
+        state.present(.rename, entry: state.rows[4])
+        precondition(state.draft == state.rows[4].name)
+        let rename = try capture("rename-\(suffix)")
+        precondition(rename != deletion && rename != browse)
+        state.dismiss()
+        if skin == .rose {
+          state.panel = .actions
+          state.menuPoint = CGPoint(x: 330, y: 203)
+          _ = try capture("actions")
+          state.dismiss()
+          state.present(.mkdir)
+          _ = try capture("create")
+          state.dismiss()
+          state.path = []
+          state.rows = top
+          state.selected = []
+          _ = try capture("root")
+        }
       }
       window.orderOut(nil)
     }

@@ -29,7 +29,7 @@ LIBMTP_file_t *LIBMTP_Get_Filemetadata(LIBMTP_mtpdevice_t *d,uint32_t id){
 }
 LIBMTP_file_t *LIBMTP_Get_Files_And_Folders(LIBMTP_mtpdevice_t *d,uint32_t sid,uint32_t parent) {
     assert(sid==9 && parent!=0);
-    if(getenv("ANYTRANS_TEST_UNPLUG")) {failed=1;return NULL;}
+    if(getenv("TRANSTOANY_TEST_UNPLUG")) {failed=1;return NULL;}
     LIBMTP_file_t *items=NULL;
     for(unsigned i=1;i<=last;i++) if(rows[i].filename && rows[i].parent_id==(parent==UINT32_MAX?0:parent)){
         LIBMTP_file_t *f=LIBMTP_Get_Filemetadata(d,i); f->next=items; items=f;

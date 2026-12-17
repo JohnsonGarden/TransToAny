@@ -8,7 +8,30 @@ struct Record: Identifiable {
   let date = Date()
   let result: Response
 }
+enum Panel: Hashable {
+  case trail, themes, actions, mkdir, rename, remove
+  var modal: Bool { self == .mkdir || self == .rename || self == .remove }
+}
+
 @MainActor @Observable final class Workspace {
+  var panel: Panel?
+  var menuPoint = CGPoint.zero
+  var draft = ""
+  var target: Entry?
+  func present(_ kind: Panel, entry: Entry? = nil) {
+    guard ready, kind.modal else { return }
+    guard kind == .mkdir || (entry != nil && (kind != .remove || entry?.folder == false)) else {
+      return
+    }
+    target = entry
+    draft = entry?.name ?? ""
+    panel = kind
+  }
+  func dismiss() {
+    panel = nil
+    target = nil
+    draft = ""
+  }
   var model = ""
   var stores: [Storage] = []
   var sid: UInt32 = 0
@@ -62,7 +85,7 @@ struct Record: Identifiable {
   func cancel() {
     guard busy?.transfer == true else { return }
     cancelling = true
-    anytrans_cancel()
+    transtoany_cancel()
   }
   func run(_ op: Op, _ args: [String] = [], title: String = "", preserving: Bool = false) {
     guard !quitting, idle, connected || op == .connect else { return }
@@ -70,6 +93,7 @@ struct Record: Identifiable {
       failure = ""
       finished = nil
     }
+    dismiss()
     busy = op
     cancelling = false
     sample = Sample()
@@ -77,7 +101,7 @@ struct Record: Identifiable {
     query = ""
     let storage = sid
     let parent = path.last?.id ?? 0
-    anytrans_prepare()
+    transtoany_prepare()
     Bridge.worker.async {
       var r = Bridge.run(op, storage, parent, args) { sample in
         DispatchQueue.main.async { self.sample = sample }

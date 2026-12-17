@@ -1,10 +1,10 @@
 [package]
-name = "anytrans"
-version = "0.1.1"
+name = "transtoany"
+version = "0.1.2"
 edition = "2021"
 publish = false
 license = "MIT"
-repository = "https://github.com/JohnsonGarden/AnyTrans"
+repository = "https://github.com/JohnsonGarden/TransToAny"
 
 [lib]
 crate-type = ["staticlib", "rlib"]
