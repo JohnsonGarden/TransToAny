@@ -147,10 +147,10 @@ extension Browser {
     panel.canChooseDirectories = true
     panel.canChooseFiles = false
     panel.canCreateDirectories = true
-    panel.directoryURL = mac
+    panel.directoryURL = geek ? (w.local.folder ?? mac) : mac
     panel.prompt = t("选取", "Choose")
     if panel.runModal() == .OK, let url = panel.url {
-      destination = url.path(percentEncoded: false)
+      if geek { w.local.open(url) } else { destination = url.path(percentEncoded: false) }
     }
   }
   func chooseUpload() {
@@ -170,7 +170,9 @@ extension Browser {
   func download(_ ids: Set<UInt32>) {
     guard w.ready, let first = w.rows.first(where: { ids.contains($0.id) }) else { return }
     let title = first.name + (ids.count > 1 ? " +\(ids.count - 1)" : "")
+    let destinationURL = geek ? w.local.folder : mac
+    guard let destinationURL, !geek || w.local.usable else { return }
     w.run(
-      .download, [mac.path(percentEncoded: false)] + ids.sorted().map { String($0) }, title: title)
+      .download, [destinationURL.path(percentEncoded: false)] + ids.sorted().map { String($0) }, title: title)
   }
 }

@@ -41,6 +41,7 @@ import SwiftUI
         Entry(id: 16, name: "山谷 · 日落.jpg", size: 8_300_000, modified: now - 223300, folder: false),
         Entry(id: 17, name: "周末露营.mp4", size: 1_250_000_000, modified: now - 321000, folder: false),
       ]
+      let cameraRows = state.rows
       state.query = "mp4"
       precondition(state.visible.map(\.id) == [15, 17])
       state.query = ""
@@ -49,6 +50,9 @@ import SwiftUI
         name: state.rows[4].name, index: 2, count: 3, sent: 3_840_000_000, total: 6_000_000_000,
         speed: 48_000_000, eta: 45)
       let settings = UserDefaults(suiteName: "test.transtoany.\(chinese).\(skin.rawValue)")!
+      settings.set(false, forKey: "geek")
+      settings.set(false, forKey: "macIcons")
+      settings.set(true, forKey: "phoneIcons")
       settings.set(skin.rawValue, forKey: "appearance")
       settings.set(chinese, forKey: "chinese")
       settings.set("/Users/Shared/Downloads", forKey: "destination")
@@ -142,6 +146,59 @@ import SwiftUI
           _ = try capture("root")
         }
       }
+      let scratch = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+      let local = scratch.appendingPathComponent("Downloads")
+      let fm = FileManager.default
+      try fm.createDirectory(at: local, withIntermediateDirectories: true)
+      defer { try? fm.removeItem(at: scratch) }
+      for name in ["Design", "Photos", "Travel", "Music"] {
+        try fm.createDirectory(at: local.appendingPathComponent(name), withIntermediateDirectories: false)
+      }
+      for name in ["Notes.pdf", "Sunset.jpg", "Archive.zip", "夏日旅行.mp4", "README.txt"] {
+        try Data(repeating: 42, count: 148_000).write(to: local.appendingPathComponent(name))
+      }
+      try fm.createSymbolicLink(at: local.appendingPathComponent("Link"), withDestinationURL: scratch)
+      let disk = state.local
+      func waitForDisk() {
+        let deadline = Date().addingTimeInterval(4)
+        while disk.loading && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
+        precondition(disk.usable)
+      }
+      disk.open(scratch)
+      disk.open(local)
+      waitForDisk()
+      precondition(disk.visible.count == 9 && disk.visible.first?.folder == true)
+      disk.edit("Design", replacing: nil)
+      precondition(disk.error == "exists")
+      disk.edit("../escape", replacing: nil)
+      precondition(disk.error == "name")
+      disk.edit("Trip", replacing: nil)
+      waitForDisk()
+      disk.edit("Road", replacing: disk.visible.first { $0.name == "Trip" }!)
+      waitForDisk()
+      precondition(fm.fileExists(atPath: local.appendingPathComponent("Road").path))
+      let rows = disk.visible
+      disk.selected = PaneSelection.update(rows[2].id, in: rows, selected: [rows[0].id],
+        anchor: rows[0].id, extend: true, toggle: false)
+      precondition(disk.sources.count == 3)
+      disk.query = ".jpg"
+      precondition(disk.selected.isEmpty && disk.visible.count == 1)
+      disk.query = ""
+      disk.selected = [rows[1].id, rows[5].id]
+      let sources = disk.sources
+      state.path = [top[1]]
+      state.rows = cameraRows
+      state.selected = [15]
+      settings.set(true, forKey: "geek")
+      let dual = try capture("dual-\(suffix)")
+      settings.set(true, forKey: "macIcons")
+      settings.set(false, forKey: "phoneIcons")
+      let swapped = try capture("swapped-\(suffix)")
+      precondition(swapped != dual && disk.sources == sources && state.selected == [15])
+      settings.set(false, forKey: "geek")
+      let original = try capture("returned-\(suffix)")
+      precondition(original != swapped && state.path == [top[1]])
+      print("Dual browser passed", suffix, "navigation, selection, view modes and local edits")
       window.orderOut(nil)
     }
   }

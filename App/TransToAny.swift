@@ -50,6 +50,9 @@ import SwiftUI
   @AppStorage("appearance") var theme = "rose"
   @AppStorage("chinese") var zh = true
   @AppStorage("destination") var destination = ""
+  @AppStorage("geek") var geek = false
+  @AppStorage("macIcons") var macIcons = false
+  @AppStorage("phoneIcons") var phoneIcons = true
   @FocusState var search: Bool
   @State var targeted = false
   @FocusState var nameFocused: Bool
@@ -62,21 +65,24 @@ import SwiftUI
 
   var body: some View {
     HStack(spacing: 0) {
-      sidebar
-      skin.edge.frame(width: 1)
+      if !geek {
+        sidebar
+        skin.edge.frame(width: 1)
+      }
       VStack(spacing: 0) {
         topbar
         skin.edge.opacity(0.6).frame(height: 1)
         VStack(alignment: .leading, spacing: 18) {
-          heading
+          if !geek || w.history { heading }
           if !w.failure.isEmpty && (w.connected || w.history) { notice }
-          if w.history { logView } else if w.connected { directory } else { onboarding }
+          if w.history { logView } else if geek { dualBrowser }
+          else if w.connected { directory } else { onboarding }
           if w.busy?.transfer == true {
             progress
           } else if let record = w.finished, !w.history {
             success(record)
           }
-        }.padding(.horizontal, 32).padding(.vertical, 26)
+        }.padding(.horizontal, geek ? 22 : 32).padding(.vertical, geek ? 18 : 26)
       }.frame(maxWidth: .infinity, maxHeight: .infinity).background(skin.ground)
     }
     .disabled(w.panel?.modal == true)
@@ -180,7 +186,7 @@ import SwiftUI
       Divider()
       HStack {
         Image(systemName: "cable.connector")
-        Text("TransToAny  v0.1.2")
+        Text("TransToAny  v0.2.0")
         Spacer()
         if w.connected {
           Button {
@@ -233,10 +239,30 @@ import SwiftUI
   }
   var topbar: some View {
     HStack(spacing: 12) {
+      if geek {
+        HStack(spacing: 0) {
+          Text("Trans")
+          Text("ToAny").foregroundStyle(skin.action)
+        }.font(.system(size: 18, weight: .bold)).tracking(-0.7).padding(.leading, 54)
+        Divider().frame(height: 16)
+      }
       Circle().fill(w.connected ? skin.green : skin.soft).frame(width: 7, height: 7)
       Text(w.connected ? w.model : t("未连接", "Offline")).fontWeight(.medium).lineLimit(1)
       if w.busy == .list || w.busy == .connect { ProgressView().controlSize(.small) }
       Spacer()
+      if geek {
+        Button {
+          w.history.toggle()
+        } label: {
+          Image(systemName: w.history ? "rectangle.split.2x1" : "clock.arrow.circlepath")
+            .font(.system(size: 15)).frame(width: 32, height: 32)
+        }.buttonStyle(.plain).help(w.history ? t("返回文件", "Back to files") : t("传输记录", "Transfers"))
+        if w.connected {
+          Button { w.run(.close) } label: { Image(systemName: "eject").frame(width: 25, height: 32) }
+            .buttonStyle(.plain).help(t("断开连接", "Disconnect")).disabled(!w.idle)
+        }
+      }
+      modeSwitch
       Button {
         w.panel = .themes
       } label: {

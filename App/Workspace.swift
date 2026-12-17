@@ -12,16 +12,24 @@ struct Record: Identifiable {
   let result: Response
 }
 enum Panel: Hashable {
-  case trail, themes, actions, mkdir, rename, remove
-  var modal: Bool { self == .mkdir || self == .rename || self == .remove }
+  case trail, themes, actions, mkdir, rename, remove, stores, localNew, localRename, phoneTools
+  var modal: Bool { self == .mkdir || self == .rename || self == .remove || self == .localNew || self == .localRename }
 }
 
 @MainActor @Observable final class Workspace {
+  let local = MacDirectory()
   var panel: Panel?
   var menuPoint = CGPoint.zero
   var draft = ""
   var target: Entry?
   func present(_ kind: Panel, entry: Entry? = nil) {
+    if kind == .localNew || kind == .localRename {
+      guard idle, local.usable, kind == .localNew || entry != nil else { return }
+      target = entry
+      draft = entry?.name ?? ""
+      panel = kind
+      return
+    }
     guard ready, kind.modal else { return }
     guard kind == .mkdir || (entry != nil && (kind != .remove || entry?.folder == false)) else {
       return
@@ -149,7 +157,8 @@ enum Panel: Hashable {
         path = []
         Bridge.worker.async { _ = Bridge.run(.close) }
       }
-    case .download: break
+    case .download:
+      if let folder = local.folder { local.open(folder) }
     case .close:
       stores = []
       rows = []
@@ -195,4 +204,110 @@ func explain(_ raw: String, _ zh: Bool) -> String {
   let msg =
     messages[String(pair.first ?? "")] ?? ("操作未完成，请刷新后重试。", "Operation failed. Refresh and retry.")
   return (zh ? msg.0 : msg.1) + (pair.count == 2 ? "  " + pair[1] : "")
+}
+
+// IDs belong to a single directory listing. Keep original URLs for names that
+// cannot safely be reconstructed by splitting or joining display strings.
+struct MacListing {
+  var rows: [Entry] = []
+  var urls: [UInt32: URL] = [:]
+
+  static func read(_ folder: URL) throws -> MacListing {
+    let keys: Set<URLResourceKey> = [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey,
+      .fileSizeKey, .contentModificationDateKey]
+    let children = try FileManager.default.contentsOfDirectory(
+      at: folder, includingPropertiesForKeys: Array(keys), options: [.skipsHiddenFiles])
+    var listing = MacListing()
+    for url in children {
+      guard let info = try? url.resourceValues(forKeys: keys), info.isSymbolicLink != true,
+        info.isDirectory == true || info.isRegularFile == true else { continue }
+      let id = UInt32(listing.rows.count + 1)
+      listing.urls[id] = url
+      listing.rows.append(Entry(id: id, name: url.lastPathComponent,
+        size: UInt64(max(0, info.fileSize ?? 0)),
+        modified: UInt64(max(0, info.contentModificationDate?.timeIntervalSince1970 ?? 0)),
+        folder: info.isDirectory == true))
+    }
+    listing.rows.sort {
+      if $0.folder != $1.folder { return $0.folder }
+      return $0.name.localizedStandardCompare($1.name) == .orderedAscending
+    }
+    return listing
+  }
+}
+
+@MainActor @Observable final class MacDirectory {
+  private(set) var folder: URL?
+  private(set) var listing = MacListing()
+  var selected = Set<UInt32>()
+  var query = "" { didSet { if oldValue != query { selected = [] } } }
+  var loading = false
+  var unreadable = false
+  var error = ""
+  private var generation = 0
+  var usable: Bool { folder != nil && !loading && !unreadable }
+  var visible: [Entry] {
+    query.isEmpty ? listing.rows : listing.rows.filter { $0.name.localizedCaseInsensitiveContains(query) }
+  }
+  var sources: [URL] {
+    guard usable else { return [] }
+    return visible.filter { selected.contains($0.id) }.compactMap { listing.urls[$0.id] }
+  }
+
+  func open(_ url: URL) {
+    let next = url.standardizedFileURL
+    generation += 1
+    let request = generation
+    folder = next
+    query = ""
+    selected = []
+    loading = true
+    error = ""
+    unreadable = false
+    listing = MacListing()
+    DispatchQueue.global(qos: .userInitiated).async {
+      let result = try? MacListing.read(next)
+      DispatchQueue.main.async { [weak self] in
+        guard let self, self.generation == request else { return }
+        self.listing = result ?? MacListing()
+        self.unreadable = result == nil
+        self.loading = false
+      }
+    }
+  }
+
+  func edit(_ name: String, replacing entry: Entry?) {
+    guard usable, let folder, !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+      ![".", ".."].contains(name), !name.contains("/"), !name.contains("\0") else {
+      error = "name"
+      return
+    }
+    let fm = FileManager.default
+    let target = folder.appendingPathComponent(name, isDirectory: entry?.folder ?? true)
+    do {
+      if fm.fileExists(atPath: target.path) { error = "exists"; return }
+      if let entry {
+        guard let url = listing.urls[entry.id], entry.name == url.lastPathComponent else {
+          error = "changed"
+          return
+        }
+        try fm.moveItem(at: url, to: target)
+      } else {
+        try fm.createDirectory(at: target, withIntermediateDirectories: false)
+      }
+      open(folder)
+    } catch { self.error = "local" }
+  }
+}
+
+struct PaneSelection {
+  static func update(_ id: UInt32, in rows: [Entry], selected: Set<UInt32>,
+    anchor: UInt32?, extend: Bool, toggle: Bool) -> Set<UInt32> {
+    if extend, let anchor, let from = rows.firstIndex(where: { $0.id == anchor }),
+      let to = rows.firstIndex(where: { $0.id == id }) {
+      let range = Set(rows[min(from, to)...max(from, to)].map(\.id))
+      return toggle ? selected.union(range) : range
+    }
+    return toggle ? selected.symmetricDifference([id]) : [id]
+  }
 }

@@ -110,11 +110,20 @@ extension Browser {
             .frame(height: CGFloat(min(7, w.path.count + 1) * 38 - 2))
             .onAppear { scroll.scrollTo(w.path.count, anchor: .bottom) }
         }
-      case .actions:
+      case .stores:
+        ForEach(w.stores) { store in
+          Choice(skin: skin, title: storageLabel(store.name), icon: "internaldrive",
+            selected: store.id == w.sid) {
+            w.dismiss()
+            w.navigate([], store: store.id)
+          }
+        }
+      case .actions, .phoneTools:
         Choice(skin: skin, title: t("存到 Mac", "Save to Mac"), icon: "arrow.down.to.line") {
           w.dismiss()
           download(w.selected)
         }
+        .disabled(geek && !w.local.usable)
         if w.selected.count == 1, let entry = w.rows.first(where: { w.selected.contains($0.id) }) {
           Choice(skin: skin, title: t("重命名", "Rename"), icon: "pencil") {
             w.present(.rename, entry: entry)
@@ -135,7 +144,8 @@ extension Browser {
 
   func editor(_ panel: Panel) -> some View {
     let deleting = panel == .remove
-    let creating = panel == .mkdir
+    let local = panel == .localNew || panel == .localRename
+    let creating = panel == .mkdir || panel == .localNew
     let title =
       deleting
       ? t("永久删除文件？", "Permanently delete file?")
@@ -151,7 +161,7 @@ extension Browser {
           )
           .frame(width: 36, height: 36).background(
             skin.tint, in: RoundedRectangle(cornerRadius: 11))
-        Text(title).font(.system(size: 19, weight: .bold))
+        Text(title + (local ? " · Mac" : "")).font(.system(size: 19, weight: .bold))
       }
       if deleting {
         Text(verbatim: w.target?.name ?? "").fontWeight(.semibold).lineLimit(3).truncationMode(
@@ -179,13 +189,17 @@ extension Browser {
           }.buttonStyle(ActionStyle(skin: skin, primary: true, danger: true)).disabled(!w.ready)
         } else {
           Button(creating ? t("创建", "Create") : t("保存", "Save")) {
-            if creating {
+            if local {
+              guard creating || w.target != nil else { return }
+              w.local.edit(w.draft, replacing: creating ? nil : w.target)
+              w.dismiss()
+            } else if creating {
               w.run(.mkdir, [w.draft])
             } else if let entry = w.target {
               w.run(.rename, [String(entry.id), entry.name, w.draft])
             }
           }.buttonStyle(ActionStyle(skin: skin, primary: true))
-            .keyboardShortcut(.defaultAction).disabled(!valid || !w.ready)
+            .keyboardShortcut(.defaultAction).disabled(!valid || (local ? !w.local.usable || !w.idle : !w.ready))
         }
       }
     }.padding(24).frame(width: 402).panelSurface(skin, radius: 20, shadow: 22)
