@@ -106,8 +106,28 @@ import SwiftUI
         precondition(rename != deletion && rename != browse)
         state.dismiss()
         if skin == .rose {
-          state.panel = .actions
-          state.menuPoint = CGPoint(x: 330, y: 203)
+          func find<T: NSView>(_ type: T.Type, inside view: NSView) -> T? {
+            if let match = view as? T { return match }
+            for child in view.subviews {
+              if let match = find(type, inside: child) { return match }
+            }
+            return nil
+          }
+          let table = find(NSTableView.self, inside: host)!
+          let listener = find(TableClicks.Listener.self, inside: host)!
+          let row = table.rect(ofRow: 4)
+          let location = table.convert(CGPoint(x: row.midX, y: row.midY), to: nil)
+          let click = NSEvent.mouseEvent(
+            with: .rightMouseDown, location: location, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil,
+            eventNumber: 1, clickCount: 1, pressure: 1)!
+          state.selected = []
+          let result = listener.handle(click)
+          precondition(
+            result == nil && state.panel == .actions && state.selected == [15],
+            "Table secondary click")
+          print("Window check passed: right click to file actions")
           _ = try capture("actions")
           state.dismiss()
           state.present(.mkdir)

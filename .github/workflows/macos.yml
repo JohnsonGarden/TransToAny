@@ -20,7 +20,7 @@ jobs:
           fetch-depth: 0
       - name: Report commit privacy without printing addresses
         run: |
-          git log --all --format='%ae%n%ce' | awk '!/@(users\.)?noreply\.github\.com$/ {other++} END {print "Non-noreply address count",other+0}'
+          git log --all --format='%ae%n%ce' | awk '!/^noreply@github\.com$/ && !/@(users\.)?noreply\.github\.com$/ {other++} END {print "Non-noreply address count",other+0}'
       - name: Check native build environment
         run: |
           test "$(uname -m)" = arm64

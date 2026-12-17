@@ -209,25 +209,28 @@ struct TableClicks: NSViewRepresentable {
       guard window != nil else { return }
       monitor = NSEvent.addLocalMonitorForEvents(matching: [.rightMouseDown, .leftMouseDown]) {
         [weak self] event in
-        let secondary = event.type == .rightMouseDown || event.modifierFlags.contains(.control)
-        guard secondary || event.clickCount == 2, let self, let window = self.window,
-          event.window === window, let root = window.contentView
-        else { return event }
-        let p = self.convert(event.locationInWindow, from: nil)
-        guard self.bounds.contains(p) else { return event }
-        var hit = root.hitTest(
-          root.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow)
-        while let view = hit {
-          if let table = view as? NSTableView {
-            let row = table.row(at: table.convert(event.locationInWindow, from: nil))
-            guard row >= 0 else { return event }
-            self.action?(row, p, secondary)
-            return nil
-          }
-          hit = view.superview
-        }
-        return event
+        self?.handle(event) ?? event
       }
+    }
+    func handle(_ event: NSEvent) -> NSEvent? {
+      let secondary = event.type == .rightMouseDown || event.modifierFlags.contains(.control)
+      guard secondary || event.clickCount == 2, let window = self.window,
+        event.window === window, let root = window.contentView
+      else { return event }
+      let p = self.convert(event.locationInWindow, from: nil)
+      guard self.bounds.contains(p) else { return event }
+      var hit = root.hitTest(
+        root.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow)
+      while let view = hit {
+        if let table = view as? NSTableView {
+          let row = table.row(at: table.convert(event.locationInWindow, from: nil))
+          guard row >= 0 else { return event }
+          self.action?(row, p, secondary)
+          return nil
+        }
+        hit = view.superview
+      }
+      return event
     }
   }
 }
