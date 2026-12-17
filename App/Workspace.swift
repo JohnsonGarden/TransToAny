@@ -93,6 +93,30 @@ enum Panel: Hashable {
     rows = []
     run(.list)
   }
+  func sendLeftSelection() {
+    guard panel == nil, local.usable else { return }
+    let urls = local.sources
+    guard urls.count == local.selected.count else { return }
+    sendFiles(urls)
+  }
+
+  func sendFiles(_ urls: [URL]) {
+    guard ready, let first = urls.first else { return }
+    let title = first.lastPathComponent + (urls.count > 1 ? " +\(urls.count - 1)" : "")
+    run(.upload, urls.map { $0.path(percentEncoded: false) }, title: title)
+  }
+
+  func saveToLeft(_ ids: Set<UInt32>) {
+    guard panel == nil, local.usable, let folder = local.folder else { return }
+    saveFiles(ids, to: folder)
+  }
+
+  func saveFiles(_ ids: Set<UInt32>, to folder: URL) {
+    guard ready, let first = rows.first(where: { ids.contains($0.id) }) else { return }
+    let title = first.name + (ids.count > 1 ? " +\(ids.count - 1)" : "")
+    run(.download, [folder.path(percentEncoded: false)] + ids.sorted().map { String($0) }, title: title)
+  }
+
   func cancel() {
     guard busy?.transfer == true else { return }
     cancelling = true

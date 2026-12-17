@@ -163,16 +163,10 @@ extension Browser {
     if panel.runModal() == .OK { upload(panel.urls) }
   }
   func upload(_ urls: [URL]) {
-    guard w.ready, let first = urls.first else { return }
-    let title = first.lastPathComponent + (urls.count > 1 ? " +\(urls.count - 1)" : "")
-    w.run(.upload, urls.map { $0.path(percentEncoded: false) }, title: title)
+    w.sendFiles(urls)
   }
   func download(_ ids: Set<UInt32>) {
-    guard w.ready, let first = w.rows.first(where: { ids.contains($0.id) }) else { return }
-    let title = first.name + (ids.count > 1 ? " +\(ids.count - 1)" : "")
-    let destinationURL = geek ? w.local.folder : mac
-    guard let destinationURL, !geek || w.local.usable else { return }
-    w.run(
-      .download, [destinationURL.path(percentEncoded: false)] + ids.sorted().map { String($0) }, title: title)
+    if geek { w.saveToLeft(ids) }
+    else { w.saveFiles(ids, to: mac) }
   }
 }

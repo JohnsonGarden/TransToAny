@@ -51,7 +51,7 @@ extension Browser {
                        : t("复制到 Mac 当前目录", "Copy to the Mac folder")
     return Button {
       guard enabled, w.panel == nil else { return }
-      if sending { upload(w.local.sources) } else { download(w.selected) }
+      if sending { w.sendLeftSelection() } else { w.saveToLeft(w.selected) }
     } label: {
       VStack(spacing: 7) {
         Image(systemName: sending ? "arrow.right" : "arrow.left")
@@ -131,6 +131,13 @@ extension Browser {
     }.frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity).card(skin)
   }
 
+  private func compactPath(_ path: String) -> String {
+    let display = (path as NSString).abbreviatingWithTildeInPath
+    let parts = display.split(separator: "/")
+    if parts.count <= 3 { return display }
+    return "… / " + parts.suffix(2).joined(separator: " / ")
+  }
+
   func paneHeader(_ local: Bool, _ icons: Binding<Bool>) -> some View {
     let place = local ? (w.local.folder ?? mac).path(percentEncoded: false)
       : ([storageLabel(w.current?.name ?? "Android")] + w.path.map(\.name)).joined(separator: " / ")
@@ -148,12 +155,12 @@ extension Browser {
             else { w.panel = w.path.isEmpty ? .stores : .trail }
           } label: {
             HStack(spacing: 4) {
-              Text(verbatim: local ? (place as NSString).abbreviatingWithTildeInPath : place)
+              Text(verbatim: local ? compactPath(place) : place)
                 .lineLimit(1).truncationMode(.middle)
               if canChoose { Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)) }
             }.font(.system(size: 12, weight: .medium)).foregroundStyle(skin.soft)
           }.buttonStyle(.plain).disabled(!w.idle || !canChoose).help(place)
-            .panelAnchor(local ? .localNew : .trail)
+            .anchorPreference(key: PanelBounds.self, value: .bounds) { local ? [:] : [.trail: $0] }
         } else { Text(t("未连接", "Offline")).font(.caption).foregroundStyle(skin.soft) }
       }
       Spacer(minLength: 0)
@@ -170,7 +177,6 @@ extension Browser {
         }
       }.padding(3).background(skin.tint, in: RoundedRectangle(cornerRadius: 10))
     }.padding(.horizontal, 17).frame(height: 77)
-
   }
 
   func paneControls(_ local: Bool, _ query: Binding<String>) -> some View {

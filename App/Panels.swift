@@ -70,7 +70,8 @@ extension Browser {
         let left =
           panel == .actions
           ? rect.minX + w.menuPoint.x : panel == .themes ? rect.maxX - width : rect.minX
-        let top = panel == .actions ? rect.minY + w.menuPoint.y : rect.maxY + 7
+        let top = panel == .actions ? rect.minY + w.menuPoint.y
+          : panel == .phoneTools ? rect.minY - 132 : rect.maxY + 7
         choices(panel).padding(6).frame(width: width).panelSurface(skin, radius: 14, shadow: 13)
           .offset(
             x: min(max(12, left), geo.size.width - width - 12),

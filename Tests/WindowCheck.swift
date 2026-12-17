@@ -10,6 +10,7 @@ import SwiftUI
     app.finishLaunching()
     let directory = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    try checkCopies()
     for (skin, chinese) in Skin.allCases.map({ ($0, true) }) + [(Skin.rose, false)] {
       let state = Workspace()
       state.model = "Pixel 9 Pro"
@@ -147,7 +148,7 @@ import SwiftUI
         }
       }
       let scratch = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-      let local = scratch.appendingPathComponent("Downloads")
+      let local = scratch.appendingPathComponent("Mac/Downloads")
       let fm = FileManager.default
       try fm.createDirectory(at: local, withIntermediateDirectories: true)
       defer { try? fm.removeItem(at: scratch) }
@@ -195,11 +196,73 @@ import SwiftUI
       settings.set(false, forKey: "phoneIcons")
       let swapped = try capture("swapped-\(suffix)")
       precondition(swapped != dual && disk.sources == sources && state.selected == [15])
+      if skin == .rose {
+        settings.set(false, forKey: "macIcons")
+        let bothLists = try capture("lists-\(suffix)")
+        settings.set(true, forKey: "macIcons")
+        settings.set(true, forKey: "phoneIcons")
+        let bothGrids = try capture("grids-\(suffix)")
+        precondition(bothLists != bothGrids && bothGrids != swapped && bothLists != dual)
+        precondition(disk.sources == sources && state.selected == [15])
+        state.busy = .download
+        state.sample.stamp = ProcessInfo.processInfo.systemUptime
+        _ = try capture("transferring-\(suffix)")
+        state.busy = nil
+      }
       settings.set(false, forKey: "geek")
       let original = try capture("returned-\(suffix)")
       precondition(original != swapped && state.path == [top[1]])
       print("Dual browser passed", suffix, "navigation, selection, view modes and local edits")
       window.orderOut(nil)
     }
+  }
+
+  // Drive the two arrow commands through the same queue and mock device as the app.
+  @MainActor static func checkCopies() throws {
+    let w = Workspace()
+    let fm = FileManager.default
+    let base = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let input = base.appendingPathComponent("Mac")
+    let output = base.appendingPathComponent("Received")
+    let album = input.appendingPathComponent("相册")
+    try fm.createDirectory(at: album, withIntermediateDirectories: true)
+    defer { try? fm.removeItem(at: base) }
+    try fm.createDirectory(at: output, withIntermediateDirectories: true)
+    let bytes = Data([0, 19, 42, 128, 255])
+    try bytes.write(to: album.appendingPathComponent("photo.jpg"))
+    try bytes.write(to: input.appendingPathComponent("Project.txt"))
+    func settle() {
+      let deadline = Date().addingTimeInterval(5)
+      while (!w.idle || w.local.loading) && Date() < deadline {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+      }
+      precondition(w.idle && w.local.usable && w.failure.isEmpty, "Transfer: \(w.failure)")
+    }
+    w.local.open(input)
+    w.connect()
+    settle()
+    w.run(.mkdir, ["Inbox"])
+    settle()
+    precondition(w.rows.first?.name == "Inbox")
+    w.navigate([w.rows[0]])
+    settle()
+    w.local.selected = Set(w.local.visible.map(\.id))
+    w.sendLeftSelection()
+    settle()
+    precondition(w.rows.count == 2 && w.records.first?.result.count == 2)
+    w.local.open(output)
+    settle()
+    w.selected = Set(w.rows.map(\.id))
+    w.saveToLeft(w.selected)
+    settle()
+    precondition(w.local.visible.count == 2 && w.records.count == 2)
+    for name in ["相册/photo.jpg", "Project.txt"] {
+      let original = try Data(contentsOf: input.appendingPathComponent(name))
+      let copy = try Data(contentsOf: output.appendingPathComponent(name))
+      precondition(copy == bytes && original == bytes)
+    }
+    w.run(.close)
+    settle()
+    print("Dual arrows passed: Mac folder + file to phone subfolder and back, byte-for-byte")
   }
 }
