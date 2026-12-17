@@ -1,6 +1,6 @@
 # AnyTrans
 
-[简体中文](README.md) · [Apple Silicon preview](https://github.com/JohnsonGarden/AnyTrans/actions/workflows/macos.yml) · [Build and test results](https://github.com/JohnsonGarden/AnyTrans/actions/workflows/macos.yml)
+[简体中文](README.md) · [Apple Silicon preview](https://github.com/JohnsonGarden/AnyTrans/actions/runs/50027217517/artifacts/17102574155) · [Build and test results](https://github.com/JohnsonGarden/AnyTrans/actions/runs/50027217517)
 
 Transfer files and folders between macOS and Android over USB. A native SwiftUI window shows the current file, batch progress, speed, remaining time and estimated finish time. Rust schedules transfers and manages safe local writes. A small C adapter connects to libmtp and libusb. No USB debugging, companion app, account or telemetry is required to use the application.
 

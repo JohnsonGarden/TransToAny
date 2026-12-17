@@ -12,7 +12,7 @@
 
 本项目独立开发，与 iMobie 的同名产品无关。若「应用程序」已有同名应用，请选择保留两者，或改用其他目录。
 
-[下载 Apple Silicon 构建包](https://github.com/JohnsonGarden/AnyTrans/actions/workflows/macos.yml)　·　[查看对应测试记录](https://github.com/JohnsonGarden/AnyTrans/actions/workflows/macos.yml)
+[下载 Apple Silicon 构建包](https://github.com/JohnsonGarden/AnyTrans/actions/runs/50027217517/artifacts/17102574155)　·　[查看对应测试记录](https://github.com/JohnsonGarden/AnyTrans/actions/runs/50027217517)
 
 1. 用有权限的 GitHub 账号登录。解压下载的 ZIP，打开 DMG，将 AnyTrans 拖到「应用程序」。运行时无需安装 Homebrew、Rust 或手机端软件。
 2. 这是临时签名的开发预览版，未经 Apple 公证。若系统提示未知开发者，请先确认来源、核对下方校验值，并参考 [Apple 的说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)。
@@ -23,7 +23,7 @@
 <details>
 <summary>核对 0.1.1 的 DMG 和构建状态</summary>
 
-在解压目录运行 `shasum -a 256 -c AnyTrans.dmg.sha256`。
+在解压目录运行 `shasum -a 256 -c AnyTrans.dmg.sha256`。本次镜像的 SHA-256 为 `710067425f677882c0517178e16ce0d73824a9f296a37ea3c0f4e5a0b43c0bd6`。
 
 Apple Silicon 构建机已通过 Rust 测试和 Swift → Rust → C 模拟设备往返测试。打包后会验证临时签名和磁盘镜像，挂载 DMG，检查架构并从只读镜像启动自检。原生视图测试另行链接模拟设备，覆盖三套主题、常用目录与搜索。Android 真机连接、持续传输速度和大文件兼容性仍需实测。
 
@@ -74,6 +74,6 @@ AnyTrans 的 Swift 端以串行队列调用 Rust 静态库。Rust 持有独占�
 
 ## 许可证
 
-AnyTrans 的自有代码采用 [MIT 许可证](LICENSE)，版权署名为 JohnsonGarden。项目参考了 [OpenMTP 的 MIT 许可项目](https://github.com/ganeshrvel/openmtp/blob/master/LICENSE) 的通信架构，未嵌入其代码或二进制。
+AnyTrans 的自有代码采用 [MIT 许可证](LICENSE)，版权署名为 JohnsonGarden。项目参考了 [OpenMTP](https://github.com/ganeshrvel/openmtp) 的通信架构（[MIT](https://github.com/ganeshrvel/openmtp/blob/master/LICENSE)），未嵌入其代码或二进制。
 
 应用动态链接的 libmtp 和 libusb 保留 LGPL-2.1-or-later 许可。LaunchAnything 的 MIT 许可声明一并保留。详见 [Notices](Notices/) 和应用包内的 `Contents/Resources/Notices`。
